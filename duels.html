@@ -82,6 +82,20 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
 .picker button .mk [stroke]{stroke:#eeedf2;fill:none}
 .endbox .trophy{font-size:0;line-height:0;display:grid;place-items:center}
 .endbox .trophy .big-ic{width:72px;height:72px}
+
+/* Friend / CPU switch */
+.vs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vs .vl{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vs .sg{display:inline-flex;padding:3px;border-radius:12px;background:#15151f;border:1px solid #2e2e42;gap:2px}
+.vs .sg button{padding:7px 14px;border-radius:9px;font-weight:800;font-size:14px;color:#b9b9cc;background:transparent;border:0;cursor:pointer}
+.vs .sg button:hover{color:#fff}
+.vs .sg button.on{background:#eeedf2;color:#0b0b0f}
+.vs .sg.lvls.off{opacity:.35}
+.vs .sg.lvls button[disabled]{cursor:default}
+.vsmenu{max-width:1100px;margin:18px auto 0;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#171722,#101018);border:1px solid #26263a}
+#vsNow{position:absolute;top:10px;left:50%;translate:-50% 0;z-index:4;padding:8px 10px;border-radius:14px;background:rgba(12,12,18,.88);border:1px solid #2e2e42;backdrop-filter:blur(6px)}
+#vsNow .vs .sg button{padding:6px 11px;font-size:13px}
+@media (orientation:landscape){#vsNow{top:auto;bottom:12px;left:12px;translate:none}}
 </style>
 </head>
 <body>
@@ -91,7 +105,8 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
     <div class="brand">DUEL <b>ARCADE</b></div>
     <button class="ib" data-act="sound" title="Sound"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   </header>
-  <p class="lead">Two players, one screen. Share a phone or tablet (each of you takes a half), or a keyboard: <b class="k1">Blue</b> uses <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>Space</kbd>, <b class="k2">Red</b> uses the <kbd>arrow keys</kbd> + <kbd>Enter</kbd>.</p>
+  <p class="lead">Two players, one screen. Share a phone or tablet (each of you takes a half), or a keyboard: <b class="k1">Blue</b> uses <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>Space</kbd>, <b class="k2">Red</b> uses the <kbd>arrow keys</kbd> + <kbd>Enter</kbd>. No one to play? Pick <b>CPU</b> below and the computer plays Red. You can use either set of keys.</p>
+  <div class="vs vsmenu"><span class="vl">Opponent</span><div class="sg"><button data-act="vs" data-v="friend">Friend</button><button data-act="vs" data-v="cpu">CPU</button></div><div class="sg lvls"><button data-act="lvl" data-v="0">Easy</button><button data-act="lvl" data-v="1">Normal</button><button data-act="lvl" data-v="2">Hard</button></div></div>
   <div id="menuList"></div>
   <div class="vertag" id="verTag"></div>
 </section>
@@ -99,6 +114,7 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
   <canvas id="cv"></canvas>
   <button id="pauseBtn" class="ib" data-act="pause" title="Pause (Esc)"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></svg></button>
   <button id="startNow" class="pill" data-act="startnow">▶ Start</button>
+  <div id="vsNow" class="hidden"><div class="vs vsgame"><span class="vl">Opponent</span><div class="sg"><button data-act="vs" data-v="friend">Friend</button><button data-act="vs" data-v="cpu">CPU</button></div><div class="sg lvls"><button data-act="lvl" data-v="0">Easy</button><button data-act="lvl" data-v="1">Normal</button><button data-act="lvl" data-v="2">Hard</button></div></div></div>
   <div id="pausebox" class="hidden"><div class="box"><h2>Paused</h2>
     <button class="btn gold" data-act="resume">Resume</button>
     <button class="btn" data-act="restart">Restart</button>
@@ -135,6 +151,11 @@ const Duel = (() => {
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   let cv, g, W = 0, H = 0, DPR = 1;
+  /* CPU opponent: plays Red. Saved on this device. lvl 0 = Easy, 1 = Normal, 2 = Hard */
+  const CPU = { on: false, lvl: 1 };
+  try { CPU.on = localStorage.getItem('duels-cpu') === 'on'; const l = +localStorage.getItem('duels-cpu-lvl'); if (l === 0 || l === 1 || l === 2) CPU.lvl = l; } catch (e) {}
+  const LVL = ['Easy', 'Normal', 'Hard'];
+  function saveCPU() { try { localStorage.setItem('duels-cpu', CPU.on ? 'on' : 'off'); localStorage.setItem('duels-cpu-lvl', String(CPU.lvl)); } catch (e) {} paintMode(); }
   let G = null, raf = 0, last = 0;
   const coarse = () => matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
   let touchSeen = false;
@@ -386,10 +407,12 @@ const Duel = (() => {
   function onKey(e, down) {
     if (!G || $('arcade').classList.contains('hidden')) return;
     if (e.code === 'Escape' && down) { togglePause(); return; }
-    const p = B1.has(e.code) ? 0 : B2.has(e.code) ? 1 : -1;
-    if (p < 0) return;
+    const side = B1.has(e.code) ? 0 : B2.has(e.code) ? 1 : -1;
+    if (side < 0) return;
     e.preventDefault();
-    const I = G.inp[p], km = p === 0 ? K1 : K2, cm = p === 0 ? C1 : C2;
+    // playing the CPU: the arrow keys work for you too
+    const p = G.cpu && side === G.cpu.p ? 1 - G.cpu.p : side;
+    const I = G.inp[p], km = side === 0 ? K1 : K2, cm = side === 0 ? C1 : C2;
     I.usedKeys = true;
     if (down) {
       if (e.repeat) return;
@@ -415,8 +438,10 @@ const Duel = (() => {
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (er) {}
     const [x, y] = toWorld(e.clientX, e.clientY);
-    const p = owner(x, y);
+    let p = owner(x, y);
+    if (G.cpu && p === G.cpu.p) p = 1 - G.cpu.p;
     if (G.state === 'over' || G.state === 'paused') return;
+    if (G.cpu && G.state === 'play' && G.game.turnOf && G.game.turnOf(G) === G.cpu.p) return;
     if (G.game.tap && (G.state === 'play')) { if (G.game.tap(G, x, y, p) === 'eat') return; }
     if (p == null || p < 0) return;
     ptrOwner.set(e.pointerId, p);
@@ -451,16 +476,42 @@ const Duel = (() => {
       game: gm, score: [0, 0], target: gm.target || 5, state: 'ready', ready: [false, false], t: 0, st: 0,
       inp: [mkInp(), mkInp()], parts: [], floats: [], shakeM: 0, banner: null, winner: -1, round: 0,
       w: 1000, h: 1600, face: touchSeen || coarse(), d: {},
+      cpu: CPU.on && gm.ai ? { p: 1, lvl: CPU.lvl } : null,
     };
     Object.assign(G, API);
+    PL[1].name = G.cpu ? 'CPU' : 'Red';
+    if (G.cpu) { G.ready[G.cpu.p] = true; G.bot = mkBot(G.cpu.p); }
     ptrOwner.clear();
     layout();
     if (gm.init) gm.init(G);
     if (gm.newRound) gm.newRound(G);
     $('startNow').classList.remove('hidden');
+    $('vsNow').classList.remove('hidden');
     $('overlay').classList.add('hidden');
+    paintMode();
   }
   function setState(s) { G.state = s; G.st = 0; }
+  function mkBot(p) {
+    const B = {
+      p, lvl: CPU.lvl, m: {},
+      // move a virtual finger toward (x, y), no faster than sp world units a second
+      aim(x, y, sp, dt) {
+        const I = G.inp[p], c = I.ptr && I.ptr.id === 'cpu' ? I.ptr : { x, y };
+        const dx = x - c.x, dy = y - c.y, L = Math.hypot(dx, dy), mx = sp * dt;
+        I.ptr = L > mx ? { x: c.x + dx / L * mx, y: c.y + dy / L * mx, id: 'cpu' } : { x, y, id: 'cpu' };
+      },
+      put(x, y) { G.inp[p].ptr = { x, y, id: 'cpu' }; },
+      lift() { G.inp[p].ptr = null; },
+      press() { if (G.state === 'play') press(p, 'cpu'); },
+      release() { const I = G.inp[p]; if (I.down) { I.down = false; I.rel++; if (G.state === 'play' && G.game.release) G.game.release(G, p, G.t - I.downT); } },
+      tap() { B.press(); B.release(); },
+      choose(k) { if (G.state === 'play' && G.game.choose) G.game.choose(G, p, k); },
+      turn(s) { if (G.state === 'play' && G.game.turn) G.game.turn(G, p, s); },
+      // think for a moment before a move (seconds), shorter on Hard
+      wait(dt, base) { B.m.th = (B.m.th == null ? base * (0.75 + Math.random() * 0.6) : B.m.th) - dt; if (B.m.th > 0) return true; B.m.th = null; return false; },
+    };
+    return B;
+  }
   // a player scores. reset: pause and start a fresh round (default yes)
   function point(p, o) {
     o = o || {};
@@ -483,7 +534,7 @@ const Duel = (() => {
     Snd.play('win');
     burst(G.w / 2, G.h / 2, PL[p].c, 40, 700, 12);
     const ov = $('overlay');
-    ov.querySelector('.who').textContent = `${PL[p].name} wins!`;
+    ov.querySelector('.who').textContent = G.cpu ? (p === G.cpu.p ? `CPU wins (${LVL[G.cpu.lvl]})` : 'You win!') : `${PL[p].name} wins!`;
     ov.querySelector('.who').style.color = PL[p].c;
     ov.querySelector('.sc').textContent = `${G.score[0]} – ${G.score[1]}`;
     setTimeout(() => { if (G && G.state === 'over') ov.classList.remove('hidden'); }, 900);
@@ -509,7 +560,7 @@ const Duel = (() => {
     G.st += dt;
     const gm = G.game;
     if (G.state === 'ready') {
-      if (G.ready[0] && G.ready[1]) { setState('count'); $('startNow').classList.add('hidden'); }
+      if (G.ready[0] && G.ready[1]) { setState('count'); $('startNow').classList.add('hidden'); $('vsNow').classList.add('hidden'); }
     } else if (G.state === 'count') {
       const n = Math.ceil(2.4 - G.st);
       if (n !== G.lastCount) { G.lastCount = n; if (n > 0) Snd.play('tick'); }
@@ -517,7 +568,8 @@ const Duel = (() => {
     } else if (G.state === 'play') {
       G.t += dt;
       if (G.goT) G.goT = Math.max(0, G.goT - dt);
-      gm.update(G, dt);
+      if (G.cpu && gm.ai) { try { gm.ai(G, G.bot, dt); } catch (er) { console.error(er); } }
+      if (G.state === 'play') gm.update(G, dt);
     } else if (G.state === 'between') {
       if (gm.idle) gm.idle(G, dt);
       if (G.st >= (gm.pause || 1.5)) { G.round++; if (gm.newRound) gm.newRound(G); G.banner = null; setState(gm.recount === false ? 'play' : 'count2'); if (gm.recount === false && gm.start) gm.start(G); }
@@ -560,8 +612,9 @@ const Duel = (() => {
       g.fillStyle = 'rgba(5,5,10,.55)'; g.fillRect(0, 0, G.w, G.h);
       for (const p of [0, 1]) {
         const z = zone(p), zx = z.x + z.w / 2, zy = z.y + z.h / 2;
-        const how = G.face ? gm.how.touch : gm.how.keys[p];
-        say(p, G.ready[p] ? '✓ READY' : (G.face ? 'TAP HERE WHEN READY' : `${p === 0 ? 'BLUE' : 'RED'}: PRESS A KEY`), zx, zy, G.ready[p] ? 80 : 50, G.ready[p] ? PL[p].c : '#fff', { glow: PL[p].glow, w: 900, dy: 50 });
+        const isCPU = G.cpu && p === G.cpu.p;
+        const how = isCPU ? `CPU · ${LVL[G.cpu.lvl]}` : G.face ? gm.how.touch : gm.how.keys[p] + (G.cpu ? '\n(the arrow keys work too)' : '');
+        say(p, isCPU ? '✓ CPU READY' : G.ready[p] ? '✓ READY' : (G.face ? 'TAP HERE WHEN READY' : G.cpu ? 'PRESS A KEY TO START' : `${p === 0 ? 'BLUE' : 'RED'}: PRESS A KEY`), zx, zy, isCPU ? 56 : G.ready[p] ? 80 : 50, G.ready[p] ? PL[p].c : '#fff', { glow: PL[p].glow, w: 900, dy: 50 });
         say(p, how, zx, zy, 32, 'rgba(255,255,255,.82)', { w: 600, lh: 1.35, dy: -70 });
       }
       say(-1, gm.name, cx, cy, 64, '#fff', { glow: 'rgba(255,255,255,.4)', w: 900 });
@@ -582,10 +635,19 @@ const Duel = (() => {
       if (G.face) {
         for (const p of [0, 1]) {
           const z = zone(p), won = p === G.winner;
+          if (G.cpu && p === G.cpu.p) continue;
           say(p, won ? 'YOU WIN!' : 'YOU LOSE', z.x + z.w / 2, z.y + z.h / 2, won ? 110 : 80, won ? PL[p].c : 'rgba(255,255,255,.7)', { glow: won ? PL[p].glow : 'transparent', w: 900 });
         }
       }
     }
+  }
+
+  /* ------------------------------ Friend / CPU switch ------------------------------ */
+  function paintMode() {
+    for (const b of document.querySelectorAll('[data-act=vs]')) b.classList.toggle('on', (b.dataset.v === 'cpu') === CPU.on);
+    for (const b of document.querySelectorAll('[data-act=lvl]')) { b.classList.toggle('on', +b.dataset.v === CPU.lvl); b.disabled = !CPU.on; }
+    for (const el of document.querySelectorAll('.lvls')) el.classList.toggle('off', !CPU.on);
+    document.body.classList.toggle('cpu', CPU.on);
   }
 
   /* ---------------------------------- menu ---------------------------------- */
@@ -638,14 +700,22 @@ const Duel = (() => {
       else if (act === 'restart' || act === 'again') { $('pausebox').classList.add('hidden'); open(G.game); }
       else if (act === 'menu') { location.hash = ''; showMenu(); }
       else if (act === 'startnow' && G && G.state === 'ready') { G.ready = [true, true]; Snd.play('tap'); }
+      else if (act === 'vs' || act === 'lvl') {
+        if (act === 'vs') CPU.on = a.dataset.v === 'cpu'; else CPU.lvl = +a.dataset.v;
+        saveCPU(); Snd.play('pick');
+        if (G && G.state === 'ready') open(G.game);     // the ready screen restarts with the new opponent
+      }
       else if (act === 'sound') { const on = Snd.toggle(); for (const b of document.querySelectorAll('[data-act=sound]')) b.innerHTML = on ? '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'; }
     });
     for (const b of document.querySelectorAll('[data-act=sound]')) b.innerHTML = Snd.on ? '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     addEventListener('hashchange', route);
+    paintMode();
     layout();
     route();
   }
-  return { reg: gm => GAMES.push(gm), start, PL, GAMES, pick, rnd, clamp, get G() { return G; }, _v: V, toWorld };
+  // a game's CPU player: ai(G, bot, dt) runs every frame of play. turnOf(G) (board games) says whose turn it is.
+  function ai(id, fn, turnOf) { const gm = GAMES.find(x => x.id === id); if (gm) { gm.ai = fn; if (turnOf) gm.turnOf = turnOf; } }
+  return { reg: gm => GAMES.push(gm), ai, start, PL, GAMES, pick, rnd, clamp, get G() { return G; }, CPU, _v: V, toWorld };
 })();
 window.Duel = Duel;
 
@@ -705,6 +775,9 @@ window.Duel = Duel;
           if (L < MR + PR && L > 0.01) {
             const nx = dx / L, ny = dy / L;
             k.x = m.x + nx * (MR + PR); k.y = m.y + ny * (MR + PR);
+            // never shove the puck through a wall: if it's squeezed against one, the mallet gives way instead
+            const cx = G.clamp(k.x, PR, 1000 - PR), mouth = Math.abs(cx - 500) < GOAL / 2 - PR * 0.4, cy = mouth ? k.y : G.clamp(k.y, PR, 1600 - PR);
+            if (cx !== k.x || cy !== k.y) { k.x = cx; k.y = cy; m.x = k.x - nx * (MR + PR); m.y = k.y - ny * (MR + PR); }
             const rvx = k.vx - m.vx, rvy = k.vy - m.vy, vn = rvx * nx + rvy * ny;
             if (vn < 0) {
               k.vx -= 1.9 * vn * nx; k.vy -= 1.9 * vn * ny;
@@ -906,6 +979,120 @@ window.Duel = Duel;
       }
     },
   });
+
+  /* ------------------------------ CPU players ------------------------------ */
+  // Air Hockey: guard the goal; when the puck is on our side, line up behind it, then strike through it fast
+  Duel.ai('airhockey', (G, B, dt) => {
+    const d = G.d, k = d.puck, m = d.m[B.p], L = B.lvl, M = B.m, top = B.p === 1;
+    const sgn = top ? 1 : -1, myGoalY = top ? 0 : 1600, theirGoalY = top ? 1600 : 0;
+    const sp = [1050, 1650, 2300][L], fast = [2000, 3200, 3700][L];
+    const lo = top ? MR : 800 + MR * 0.6, hi = top ? 800 - MR * 0.6 : 1600 - MR;
+    const inRink = (x, y) => x > MR && x < 1000 - MR && y > lo && y < hi;
+    const mine = top ? k.y < 800 - 10 : k.y > 800 + 10;
+    const speed = len(k.vx, k.vy), coming = top ? k.vy < -350 : k.vy > 350;
+    M.t = M.t || { x: 500, y: myGoalY + sgn * 170 }; M.ph = M.ph || 'guard'; M.pt = (M.pt || 0) + dt;
+    M.think = (M.think || 0) - dt;
+    if (M.ph === 'strike') {
+      if (M.pt > 0.28 || !mine) { M.ph = 'back'; M.pt = 0; }
+      B.aim(M.t.x, M.t.y - (G.face ? sgn * 70 : 0), fast, dt);
+      return;
+    }
+    if (M.think > 0) { B.aim(M.t.x, M.t.y - (G.face ? sgn * 70 : 0), sp, dt); return; }
+    M.think = [0.2, 0.1, 0.06][L];
+    const err = [95, 40, 18][L];
+    if (mine && !(coming && speed > [1400, 1400, 800][L]) && (L > 0 || Math.random() < 0.85)) {
+      // where to strike from: behind the puck on the line to their goal, or (puck against our wall) from the middle side
+      if (M.ph === 'guard' || M.gx == null) M.gx = 500 + (L === 2 ? G.rnd(-90, 90) : G.rnd(-60, 60));
+      let ax = M.gx - k.x, ay = theirGoalY - k.y; let al = len(ax, ay) || 1; ax /= al; ay /= al;
+      const R = MR + PR + 70;
+      let sx = k.x - ax * R, sy = k.y - ay * R;
+      if (!inRink(sx, sy)) { ax = 500 - k.x; ay = 800 - k.y; al = len(ax, ay) || 1; ax = -ax / al; ay = -ay / al; sx = k.x - ax * R; sy = k.y - ay * R; }
+      sx = G.clamp(sx, MR, 1000 - MR); sy = G.clamp(sy, lo, hi);
+      if (M.ph !== 'back' && len(m.x - sx, m.y - sy) < [70, 55, 40][L] + 30 || M.pt > 0.9) {
+        // lined up: hit straight through the puck
+        const dx = k.x - m.x, dy = k.y - m.y, l = len(dx, dy) || 1;
+        M.t = { x: k.x + dx / l * 160 + G.rnd(-err, err) * 0.3, y: k.y + dy / l * 160 };
+        M.ph = 'strike'; M.pt = 0;
+      } else {
+        if (M.ph !== 'line' && M.ph !== 'back') M.pt = 0;
+        if (M.ph === 'back' && M.pt > 0.25) M.ph = 'line';
+        if (M.ph !== 'back') M.ph = 'line';
+        M.t = { x: sx + G.rnd(-err, err) * 0.3, y: sy };
+        // the way to the strike spot runs through the puck? go round it instead of knocking it at our own goal
+        const vx = sx - m.x, vy = sy - m.y, vl = len(vx, vy) || 1, u = ((k.x - m.x) * vx + (k.y - m.y) * vy) / vl;
+        const miss = Math.abs((k.x - m.x) * vy - (k.y - m.y) * vx) / vl;
+        if (u > 0 && u < vl && miss < MR + PR + 20) {
+          let px = -ay, py = ax;                                    // a side of the puck
+          if ((m.x - k.x) * px + (m.y - k.y) * py < 0) { px = -px; py = -py; }
+          M.t = { x: G.clamp(k.x + px * (MR + PR + 60), MR, 1000 - MR), y: G.clamp(k.y + py * (MR + PR + 60), lo, hi) };
+        }
+      }
+    } else {
+      // guard: between the puck and our goal, reading the bounce off the side walls
+      if (M.ph !== 'guard') { M.ph = 'guard'; M.pt = 0; }
+      const gy = myGoalY + sgn * (L === 2 && coming ? 130 : 170);
+      let px = k.x;
+      if (coming && L > 0) {
+        const t = Math.abs((k.y - gy) / k.vy);
+        px = k.x + k.vx * t;
+        for (let n = 0; n < 4 && (px < PR || px > 1000 - PR); n++) px = px < PR ? 2 * PR - px : 2 * (1000 - PR) - px;
+      }
+      const reach = L === 2 && coming ? 0.95 : 0.72;
+      let gx = 500 + (px - 500) * reach;
+      if (L === 2) gx = G.clamp(gx, 500 - GOAL / 2 - 30, 500 + GOAL / 2 + 30);    // Hard never leaves the goal mouth when guarding
+      M.t = { x: gx + G.rnd(-err, err), y: gy + G.rnd(-err, err) * 0.4 };
+    }
+    B.aim(M.t.x, M.t.y - (G.face ? sgn * 70 : 0), sp, dt);
+  });
+
+  // Ping Pong: read where the ball will cross our paddle line (with wall bounces) and get there.
+  // Hard also picks which part of the paddle to hit with, so the return lands as far from you as it can
+  const bounceX = (x, lo, hi) => { const span = hi - lo; let v = (x - lo) % (2 * span); if (v < 0) v += 2 * span; return lo + (v > span ? 2 * span - v : v); };
+  Duel.ai('pong', (G, B, dt) => {
+    const d = G.d, b = d.ball, q = d.pad[B.p], opp = d.pad[1 - B.p], L = B.lvl, M = B.m, top = B.p === 1;
+    const lineY = top ? 120 + PH / 2 + BR : 1480 - PH / 2 - BR, oppY = top ? 1480 - PH / 2 - BR : 120 + PH / 2 + BR;
+    const toward = d.wait <= 0 && (top ? b.vy < 0 : b.vy > 0);
+    if (toward && !M.toward) { M.err = G.rnd(-1, 1) * [140, 110, 10][L]; M.off = L === 1 ? G.rnd(-40, 40) : 0; }
+    M.toward = toward;
+    let tx = 500;
+    if (toward) {
+      if (Math.abs(b.y - lineY) > [520, 760, 2000][L]) tx = q.x;
+      else {
+        const X = bounceX(b.x + b.vx * Math.abs((b.y - lineY) / b.vy), BR, 1000 - BR);
+        let off = M.off;
+        if (L === 2) {
+          const sp2 = Math.min(2300, b.sp * 1.06);
+          let bv = -1;
+          for (let rel = -0.9; rel <= 0.901; rel += 0.1) {
+            const T = Math.abs(oppY - lineY) / (Math.cos(rel) * sp2), land = bounceX(X + Math.sin(rel) * sp2 * T, BR, 1000 - BR);
+            const v = Math.abs(land - opp.x) - Math.abs(rel) * 20;
+            if (v > bv) { bv = v; off = rel * PW / 2 * 0.9; }
+          }
+        }
+        tx = X + M.err - off;
+      }
+    } else if (L === 0) tx = q.x + (b.x - q.x) * 0.3;
+    B.aim(tx, top ? 120 : 1480, [540, 700, 1900][L], dt);
+  });
+
+  // Sumo: charge when facing the other wrestler, never charge out of the ring, and charge back toward the middle when near the edge
+  Duel.ai('sumo', (G, B, dt) => {
+    const d = G.d, s = d.s[B.p], o = d.s[1 - B.p], L = B.lvl, M = B.m;
+    if (s.out || s.cd > 0) return;
+    M.wait = (M.wait || 0) - dt; if (M.wait > 0) return;
+    const off = a => Math.abs(Math.atan2(Math.sin(s.a - a), Math.cos(s.a - a)));
+    const toOpp = off(Math.atan2(o.y - s.y, o.x - s.x)), toMid = off(Math.atan2(800 - s.y, 500 - s.x));
+    const dist = len(o.x - s.x, o.y - s.y), fromMid = len(s.x - 500, s.y - 800);
+    const ex = s.x + Math.cos(s.a) * 470 + s.vx * 0.4, ey = s.y + Math.sin(s.a) * 470 + s.vy * 0.4, safe = len(ex - 500, ey - 800) < RING - 40;
+    let go = false;
+    const oAim = Math.abs(Math.atan2(Math.sin(o.a - Math.atan2(s.y - o.y, s.x - o.x)), Math.cos(o.a - Math.atan2(s.y - o.y, s.x - o.x))));
+    const clash = L > 0 && o.cd <= 0.05 && oAim < 0.45 && fromMid > len(o.x - 500, o.y - 800) - 30 && dist > SR * 2 + 40;
+    if (toOpp < [0.55, 0.3, 0.17][L] && !o.out && (safe || dist < SR * 2 + 230 || L === 0) && !(clash && Math.random() < [0, 0.5, 0.9][L])) go = true;
+    else if (L > 0 && fromMid > RING * (L === 2 ? 0.5 : 0.62) && toMid < 0.35) go = true;
+    else if (L === 0 && Math.random() < dt * 0.5) go = true;
+    if (go) { B.tap(); M.wait = [0.4, 0.16, 0.05][L] + Math.random() * 0.15; }
+  });
+
 })();
 
 /* Action games, part 2: Tank Duel, Light Cycles, Paint Wars, Asteroid Dodge */
@@ -1246,6 +1433,191 @@ window.Duel = Duel;
       if (G.state === 'play') G.say(-1, d.age.toFixed(1) + 's', 500, 800, 40, 'rgba(255,255,255,.6)', { dy: 50 });
     },
   });
+
+  /* ------------------------------ CPU players ------------------------------ */
+  // a clear straight line between two points (no wall in the way)?
+  function clear(d, x1, y1, x2, y2) {
+    const n = Math.ceil(len(x2 - x1, y2 - y1) / 14);
+    for (let i = 1; i < n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; for (const R of d.walls) if (x > R[0] - 10 && x < R[0] + R[2] + 10 && y > R[1] - 10 && y < R[1] + R[3] + 10) return false; }
+    return true;
+  }
+  const angOff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  // follow a bullet fired now, with the game's own bounce rules: does it reach the enemy before it comes back at us?
+  function traceShot(d, t, o, slack) {
+    const b = { x: t.x + Math.cos(t.a) * (TR + 14), y: t.y + Math.sin(t.a) * (TR + 14), vx: Math.cos(t.a) * 640, vy: Math.sin(t.a) * 640 };
+    let bounces = 0;
+    for (let age = 0; age < 3.2 && bounces <= 5; age += 1 / 60) {
+      for (let s = 0; s < 3; s++) {
+        const ox = b.x, oy = b.y; b.x += b.vx / 180; b.y += b.vy / 180;
+        let hit = false;
+        if (b.x < 8 || b.x > 992) { b.vx = -b.vx; b.x = ox; hit = true; }
+        if (b.y < 8 || b.y > 1592) { b.vy = -b.vy; b.y = oy; hit = true; }
+        for (const R of d.walls) if (inside(b.x, b.y, R)) { if (ox > R[0] && ox < R[0] + R[2]) b.vy = -b.vy; else b.vx = -b.vx; b.x = ox; b.y = oy; hit = true; break; }
+        if (hit) bounces++;
+      }
+      if (len(b.x - o.x, b.y - o.y) < TR + 8 + slack) return 'hit';
+      if (age > 0.25 && len(b.x - t.x, b.y - t.y) < TR + 30) return 'self';
+    }
+    return 'miss';
+  }
+
+  // Tank Duel: fire when the barrel lines up with a clear shot, drive out of incoming fire, and hunt you down when it can't see you
+  Duel.ai('tanks', (G, B, dt) => {
+    const d = G.d, t = d.t[B.p], o = d.t[1 - B.p], L = B.lvl, M = B.m, I = G.inp[B.p];
+    if (t.dead || o.dead) { if (I.down) B.release(); return; }
+    M.cool = (M.cool || 0) - dt;
+    if (M.hold > 0) { M.hold -= dt; if (M.hold <= 0) B.release(); return; }
+    if (I.down) { B.release(); return; }        // let go after a tap: that fires
+    const D = len(o.x - t.x, o.y - t.y), aim = angOff(t.a, Math.atan2(o.y - t.y, o.x - t.x));
+    const sees = clear(d, t.x, t.y, o.x, o.y);
+    M.blind = sees ? 0 : (M.blind || 0) + dt;
+    const mine = d.b.filter(b => b.p === B.p).length;
+    // a bullet about to hit us
+    const threat = L > 0 && d.b.find(b => {
+      if (b.p === B.p && b.age < 0.6) return false;
+      const v = len(b.vx, b.vy), rx = t.x - b.x, ry = t.y - b.y, along = (rx * b.vx + ry * b.vy) / v;
+      return along > 0 && along < [0, 200, 430][L] && Math.abs(rx * b.vy - ry * b.vx) / v < TR + 34;
+    });
+    // drive out of its path if we're facing across it (driving along it doesn't help)
+    if (threat && (M.dodge || 0) <= 0 && Math.abs(Math.cos(t.a - Math.atan2(threat.vy, threat.vx))) < 0.75) { B.press(); M.hold = 0.32; M.dodge = 0.5; return; }
+    M.dodge = (M.dodge || 0) - dt;
+    const tolAt = dist => Math.max(0.05, Math.asin(Math.min(1, (TR + 8) * [2.2, 1.25, 0.85][L] / Math.max(dist, 1))));
+    const ready = mine < [2, 3, 4][L] && M.cool <= 0;
+    if (ready) {
+      if (L === 0) {
+        // Easy: shoots whenever it's roughly pointing at you, and only sometimes checks for its own ricochet
+        if (sees && aim < tolAt(D) && Math.random() < 0.6 && (Math.random() < 0.5 || traceShot(d, t, o, 40) !== 'self')) { B.press(); M.cool = 1.2; return; }
+      } else if ((sees && aim < 0.5) || L === 2 || Math.random() < 0.25) {
+        // Normal and Hard trace the shot first (Hard also finds bank shots off any wall)
+        const r = traceShot(d, t, o, L === 2 ? 4 : 44);
+        if (r === 'hit') { B.press(); M.cool = [1.2, 0.8, 0.32][L]; return; }
+      }
+    }
+    // can't see you: find the nearest open spot that can, and drive there
+    if (M.blind > [2.6, 1.4, 0.8][L]) {
+      M.wre = (M.wre || 0) - dt;
+      if (M.wre <= 0 || !M.wp) {
+        M.wre = 0.5; M.wp = null; let bd = 1e9;
+        for (let y = 100; y <= 1500; y += 100) for (let x = 100; x <= 900; x += 100) {
+          const dd = len(x - t.x, y - t.y);
+          if (dd < bd && clear(d, t.x, t.y, x, y) && clear(d, x, y, o.x, o.y)) { bd = dd; M.wp = { x, y }; }
+        }
+      }
+      const goal = M.wp || o;
+      if (angOff(t.a, Math.atan2(goal.y - t.y, goal.x - t.x)) < 0.3) { B.press(); M.hold = Math.min(0.9, len(goal.x - t.x, goal.y - t.y) / 330); }
+    }
+  });
+
+  // Light Cycles: at every cell, pick straight, left or right by how much open space each leaves (Hard also avoids head-ons)
+  Duel.ai('cycles', (G, B, dt) => {
+    const d = G.d, c = d.c[B.p], o = d.c[1 - B.p], L = B.lvl, M = B.m;
+    if (c.dead || o.dead) return;
+    const key = c.x + ',' + c.y;
+    if (M.key === key || c.q.length) return;
+    M.key = key;
+    const free = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH && d.grid[y * CW + x] === 0;
+    const opts = [[0, c.d], [-1, turnL(c.d)], [1, turnR(c.d)]];
+    const oNext = [o.d, turnL(o.d), turnR(o.d)].map(v => (o.x + v[0]) + ',' + (o.y + v[1]));
+    const room = (sx, sy, cap) => {
+      const seen = new Uint8Array(CW * CH), st = [sy * CW + sx]; seen[sy * CW + sx] = 1; let n = 0;
+      while (st.length && n < cap) { const i = st.pop(), x = i % CW, y = (i - x) / CW; n++; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, j = ny * CW + nx; if (free(nx, ny) && !seen[j]) { seen[j] = 1; st.push(j); } } }
+      return n;
+    };
+    let best = null, bv = -1e9;
+    for (const [s, v] of opts) {
+      const nx = c.x + v[0], ny = c.y + v[1];
+      if (!free(nx, ny)) continue;
+      let val;
+      if (L === 0) { val = 0; let k = 1; while (k < 8 && free(c.x + v[0] * (k + 1), c.y + v[1] * (k + 1))) k++; val = k + Math.random() * 4; }
+      else {
+        val = room(nx, ny, L === 2 ? 900 : 250);
+        if (oNext.indexOf(nx + ',' + ny) >= 0) val -= 500;               // a head-on crash
+        val += Math.random() * 3;
+        if (L === 2) {
+          // territory: how many cells we'd reach before you could, from where we'd be next
+          const dist = (sx, sy) => {
+            const D = new Int16Array(CW * CH).fill(-1), qu = [sy * CW + sx]; D[sy * CW + sx] = 0;
+            for (let h = 0; h < qu.length; h++) { const i = qu[h], x = i % CW, y = (i - x) / CW; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ax = x + dx, ay = y + dy, j = ay * CW + ax; if (free(ax, ay) && D[j] < 0) { D[j] = D[i] + 1; qu.push(j); } } }
+            return D;
+          };
+          const mine = dist(nx, ny), theirs = dist(o.x, o.y);
+          let terr = 0;
+          for (let i = 0; i < mine.length; i++) if (mine[i] >= 0 && (theirs[i] < 0 || mine[i] < theirs[i] - 1)) terr++; else if (theirs[i] >= 0 && mine[i] >= 0 && theirs[i] < mine[i]) terr -= 0.5;
+          const space = room(nx, ny, 300);
+          val = terr + Math.min(space, 300) * 0.6 + Math.random() * 2 - (oNext.indexOf(nx + ',' + ny) >= 0 ? 2000 : 0) - (space < 12 ? 3000 : 0);
+        }
+      }
+      if (s === 0) val += 0.5;
+      if (val > bv) { bv = val; best = s; }
+    }
+    if (L === 0 && Math.random() < 0.08) best = Math.random() < 0.5 ? -1 : 1;
+    if (best) B.turn(best);
+  });
+
+  // Paint Wars: roll toward the biggest patch of floor that isn't ours yet, and grab paint bombs
+  Duel.ai('paint', (G, B, dt) => {
+    const d = G.d, r = d.r[B.p], L = B.lvl, M = B.m, me = B.p + 1;
+    M.re = (M.re || 0) - dt;
+    if (M.re <= 0 || !M.t || len(M.t.x - r.x, M.t.y - r.y) < 60) {
+      M.re = [1.2, 0.7, 0.4][L];
+      let best = null, bv = -1e9;
+      for (let y = 100; y < 1600; y += 100) for (let x = 100; x < 1000; x += 100) {
+        let v = 0;
+        for (let cy = Math.max(0, Math.floor((y - 120) / PS)); cy <= Math.min(PRW - 1, Math.floor((y + 120) / PS)); cy++)
+          for (let cx = Math.max(0, Math.floor((x - 120) / PS)); cx <= Math.min(PC - 1, Math.floor((x + 120) / PS)); cx++) { const c = d.cells[cy * PC + cx]; if (c !== me) v += c ? (L === 2 ? 1.4 : 1.1) : 1; }
+        v -= len(x - r.x, y - r.y) * [0.004, 0.012, 0.018][L];
+        v += Math.random() * [8, 3, 1][L];
+        if (v > bv) { bv = v; best = { x, y }; }
+      }
+      if (d.bomb && L > 0 && len(d.bomb.x - r.x, d.bomb.y - r.y) < [0, 600, 900][L]) best = { x: d.bomb.x, y: d.bomb.y };
+      M.t = best;
+    }
+    // a joystick: anchor at 0,0 and push toward the target
+    const dx = M.t.x - r.x, dy = M.t.y - r.y, l = len(dx, dy) || 1, k = [0.62, 0.85, 1][L] * 90;
+    d.anchor[B.p] = { x: 0, y: 0, id: 'cpu' };
+    B.put(dx / l * k, dy / l * k);
+  });
+
+  // Asteroid Dodge: for each spot along the line, follow the path there and check where every rock will be when it reaches us
+  Duel.ai('dodge', (G, B, dt) => {
+    const d = G.d, s = d.ship[B.p], L = B.lvl, M = B.m, top = B.p === 1, sy = top ? 130 : 1470;
+    if (s.dead) return;
+    const sp = [540, 640, 1300][L];
+    // Easy blanks out now and then, like a person who looked away
+    M.lapse = (M.lapse || 0) - dt;
+    if (L === 0 && M.lapse < -4 && Math.random() < dt * 0.3) M.lapse = 0.5;
+    if (M.lapse > 0) { B.aim(s.x, sy, sp, dt); return; }
+    M.re = (M.re || 0) - dt;
+    if (M.re <= 0 || M.tx == null) {
+      M.re = [0.26, 0.17, 0.04][L];
+      const horizon = [0.52, 0.62, 1.4][L], margin = [8, 12, 30][L], blur = [58, 52, 6][L];
+      const rocks = [];
+      for (const k of d.rocks) {
+        if (k.p !== B.p || (top ? k.vy >= 0 || k.y < sy - 60 : k.vy <= 0 || k.y > sy + 60)) continue;
+        const tt = Math.abs((k.y - sy) / k.vy);
+        if (tt > horizon) continue;
+        // misjudge each rock by its own amount (less on harder levels)
+        if (!k.cpuErr) k.cpuErr = G.rnd(-1, 1);
+        let px = k.x + k.vx * tt + k.cpuErr * blur;
+        for (let n = 0; n < 3 && (px < k.r || px > 1000 - k.r); n++) px = px < k.r ? 2 * k.r - px : 2 * (1000 - k.r) - px;
+        rocks.push({ t: tt, x: px, w: k.r + SHIP - 6 + margin });
+      }
+      let best = s.x, bc = 1e9;
+      for (let x = SHIP + 10; x <= 990 - SHIP; x += 15) {
+        let cost = Math.abs(x - s.x) * 0.0004 + Math.abs(x - 500) * 0.00015;
+        for (const r of rocks) {
+          // where we'd be when this rock arrives, sliding toward x at full speed
+          const at = Math.abs(x - s.x) <= sp * r.t ? x : s.x + Math.sign(x - s.x) * sp * r.t;
+          const gap = Math.abs(at - r.x) - r.w;
+          if (gap < 0) cost += 10 / (r.t + 0.15) + (-gap) * 0.01;
+          else if (gap < 40) cost += (40 - gap) * 0.02 / (r.t + 0.3);
+        }
+        if (cost < bc) { bc = cost; best = x; }
+      }
+      M.tx = best;
+    }
+    B.aim(M.tx, sy, sp, dt);
+  });
 })();
 
 /* Reflex and brain games: Quick Draw, Tug of War, Brain Battle, Rock Paper Scissors */
@@ -1466,6 +1838,64 @@ window.Duel = Duel;
       }
     },
   });
+
+  /* ------------------------------ CPU players ------------------------------ */
+  // Quick Draw: fire a human-like moment after DRAW!; Easy sometimes falls for a fake word
+  Duel.ai('quickdraw', (G, B, dt) => {
+    const d = G.d, L = B.lvl, M = B.m;
+    if (M.round !== d.at) { M.round = d.at; M.fire = null; M.fooled = Math.random() < [0.16, 0.05, 0][L]; }
+    if (d.ph === 'wait' && M.fooled && d.word && d.word !== 'DRAW!') { M.fooled = false; if (Math.random() < 0.6) B.tap(); return; }
+    if (d.ph === 'draw') {
+      if (M.fire == null) M.fire = d.at + [G.rnd(0.33, 0.52), G.rnd(0.24, 0.34), G.rnd(0.18, 0.25)][L];
+      if (d.t >= M.fire) { M.fire = Infinity; B.tap(); }
+    }
+  });
+
+  // Tug of War: steady mashing, faster on Hard
+  Duel.ai('tug', (G, B, dt) => {
+    const M = B.m;
+    M.next = (M.next == null ? 0.2 : M.next) - dt;
+    if (M.next <= 0) { B.tap(); M.next = 1 / [5.5, 7.8, 10.2][B.lvl] * G.rnd(0.7, 1.3); }
+  });
+
+  // Brain Battle: works the answer out after a thinking time; Easy gets more wrong
+  Duel.ai('brain', (G, B, dt) => {
+    const d = G.d, Q = d.Q, L = B.lvl, M = B.m;
+    if (M.q !== Q) {
+      M.q = Q;
+      const hard = /×|ODD|stars|COLOR/i.test(Q.q) ? 0.6 : 0;
+      M.at = G.t + [2.6, 1.7, 1.1][L] + hard * [1.4, 1, 0.6][L] + Math.random() * [1.4, 1, 0.6][L];
+      M.right = Math.random() < [0.72, 0.86, 0.95][L];
+    }
+    if (Q.locked[B.p] || G.t < M.at) return;
+    M.at = Infinity;
+    const good = Q.opts.findIndex(o => o === Q.ans), bad = [0, 1, 2].filter(k => k !== good);
+    B.choose(M.right ? good : G.pick(bad));
+  });
+
+  // Rock Paper Scissors: picks without peeking. Normal and Hard learn your habits from earlier rounds
+  Duel.ai('rps', (G, B, dt) => {
+    const d = G.d, L = B.lvl, M = B.m, you = 1 - B.p;
+    M.hist = M.hist || [];
+    if (d.reveal && M.logged !== d.pk) { M.logged = d.pk; M.hist.push({ you: d.pk[you], res: (d.pk[you] - d.pk[B.p] + 3) % 3 }); }
+    if (d.pk[B.p] >= 0 || d.reveal) return;
+    if (B.wait(dt, 0.9)) return;
+    const beat = k => (k + 1) % 3;     // paper beats rock, scissors beat paper, rock beats scissors
+    let pick = Math.floor(Math.random() * 3);
+    const H = M.hist;
+    if (L === 1 && H.length >= 3 && Math.random() < 0.45) {
+      const n = [0, 0, 0]; for (const h of H) n[h.you]++;
+      pick = beat(n.indexOf(Math.max(...n)));
+    } else if (L === 2 && H.length >= 2 && Math.random() < 0.75) {
+      // what did you play after the same situation before? (your last pick and how it went)
+      const last = H[H.length - 1], n = [0.1, 0.1, 0.1];
+      for (let i = 1; i < H.length; i++) if (H[i - 1].you === last.you && H[i - 1].res === last.res) n[H[i].you] += 1 + i / H.length;
+      for (const h of H.slice(-5)) n[h.you] += 0.3;
+      pick = beat(n.indexOf(Math.max(...n)));
+    }
+    B.choose(pick);
+  });
+
 })();
 
 /* Board games: Tic Tac Toe, Four in a Row, Dots and Boxes, Memory Match.
@@ -1490,7 +1920,7 @@ window.Duel = Duel;
       const r = F.panel[p], cx = r.x + r.w / 2, cy = r.y + r.h / 2, on = turn === p && G.state === 'play';
       if (on) { g.fillStyle = PL[p].soft; g.fillRect(r.x, r.y, r.w, r.h); }
       G.say(p, `${PL[p].name.toUpperCase()}  ${G.score[p]}`, cx, cy, 52, PL[p].c, { w: 900, dy: -36, glow: on ? PL[p].glow : null });
-      G.say(p, on ? 'YOUR TURN' : (extra && extra[p]) || '', cx, cy, 36, on ? '#fff' : 'rgba(255,255,255,.55)', { w: 800, dy: 36 });
+      G.say(p, on ? (G.cpu && p === G.cpu.p ? 'THINKING…' : 'YOUR TURN') : (extra && extra[p]) || '', cx, cy, 36, on ? '#fff' : 'rgba(255,255,255,.55)', { w: 800, dy: 36 });
     }
   }
   // keyboard cursor helper
@@ -1743,17 +2173,215 @@ window.Duel = Duel;
       } else d.wait = 1.0;
     }
   }
+
+  /* ------------------------------ CPU players ------------------------------ */
+  const turn = G => G.d.turn;
+
+  // Tic Tac Toe: perfect play on Hard (it never loses), the odd slip on Normal, mostly random on Easy
+  function tttBest(b, me) {
+    const win = p => LINES.some(L => L.every(k => b[k] === p));
+    function mm(who, depth) {
+      if (win(me)) return 10 - depth;
+      if (win(1 - me)) return depth - 10;
+      if (b.every(v => v >= 0)) return 0;
+      let best = who === me ? -99 : 99;
+      for (let i = 0; i < 9; i++) if (b[i] < 0) { b[i] = who; const v = mm(1 - who, depth + 1); b[i] = -1; best = who === me ? Math.max(best, v) : Math.min(best, v); }
+      return best;
+    }
+    let out = [], bv = -99;
+    for (let i = 0; i < 9; i++) if (b[i] < 0) { b[i] = me; const v = mm(1 - me, 1); b[i] = -1; if (v > bv) { bv = v; out = [i]; } else if (v === bv) out.push(i); }
+    return Duel.pick(out);
+  }
+  Duel.ai('ttt', (G, B, dt) => {
+    const d = G.d;
+    if (d.turn !== B.p || d.win) return;
+    if (B.wait(dt, [0.8, 0.65, 0.55][B.lvl])) return;
+    const open = d.b.map((v, i) => (v < 0 ? i : -1)).filter(i => i >= 0);
+    const L = B.lvl, chance = [0.45, 0.85, 1][L];
+    let i = Math.random() < chance ? tttBest(d.b.slice(), B.p) : Duel.pick(open);
+    if (L === 0) {   // Easy still takes a win it can see
+      for (const k of open) { const t = d.b.slice(); t[k] = B.p; if (LINES.some(Ln => Ln.every(j => t[j] === B.p))) { i = k; break; } }
+    }
+    place(G, i);
+  }, turn);
+
+  // Four in a Row: looks 2 / 4 / 7 moves ahead
+  function c4Lines(b, p) {
+    let s = 0;
+    for (let r = 0; r < C4H; r++) for (let c = 0; c < C4W; c++) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const ex = c + dx * 3, ey = r + dy * 3; if (ex >= C4W || ey < 0 || ey >= C4H) continue;
+      let mine = 0, theirs = 0;
+      for (let k = 0; k < 4; k++) { const v = b[(r + dy * k) * C4W + c + dx * k]; if (v === p) mine++; else if (v === 1 - p) theirs++; }
+      if (mine && !theirs) s += mine === 3 ? 20 : mine === 2 ? 4 : 1;
+      if (theirs && !mine) s -= theirs === 3 ? 22 : theirs === 2 ? 4 : 1;
+    }
+    for (let r = 0; r < C4H; r++) if (b[r * C4W + 3] === p) s += 3; else if (b[r * C4W + 3] === 1 - p) s -= 3;
+    return s;
+  }
+  const c4Row = (b, c) => { for (let r = C4H - 1; r >= 0; r--) if (b[r * C4W + c] < 0) return r; return -1; };
+  const c4Wins = (b, i, p) => {
+    const r = Math.floor(i / C4W), c = i % C4W;
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      let n = 1;
+      for (const s of [1, -1]) { let x = c + dx * s, y = r + dy * s; while (x >= 0 && y >= 0 && x < C4W && y < C4H && b[y * C4W + x] === p) { n++; x += dx * s; y += dy * s; } }
+      if (n >= 4) return true;
+    }
+    return false;
+  };
+  const ORDER = [3, 2, 4, 1, 5, 0, 6];
+  function c4Search(b, me, who, depth, a, bt, budget) {
+    budget.n++;
+    let any = false;
+    for (const c of ORDER) {
+      const r = c4Row(b, c); if (r < 0) continue; any = true;
+      const i = r * C4W + c; b[i] = who; const w = c4Wins(b, i, who); b[i] = -1;
+      if (w) return who === me ? 1000 + depth : -1000 - depth;
+    }
+    if (!any) return 0;
+    if (depth === 0 || budget.n > budget.max) return c4Lines(b, me);
+    let v = who === me ? -1e9 : 1e9;
+    for (const c of ORDER) {
+      const r = c4Row(b, c); if (r < 0) continue;
+      const i = r * C4W + c; b[i] = who;
+      const x = c4Search(b, me, 1 - who, depth - 1, a, bt, budget);
+      b[i] = -1;
+      if (who === me) { v = Math.max(v, x); a = Math.max(a, v); } else { v = Math.min(v, x); bt = Math.min(bt, v); }
+      if (a >= bt) break;
+    }
+    return v;
+  }
+  Duel.ai('connect4', (G, B, dt) => {
+    const d = G.d;
+    if (d.turn !== B.p || d.win || d.drop) return;
+    if (B.wait(dt, [0.8, 0.7, 0.6][B.lvl])) return;
+    const b = d.b.slice(), L = B.lvl, cols = ORDER.filter(c => c4Row(b, c) >= 0);
+    let col = Duel.pick(cols);
+    if (L > 0 || Math.random() < 0.6) {
+      // search one move deeper at a time while there's budget; only trust depths that finished
+      const maxD = [2, 4, 9][L], budget = { n: 0, max: [500, 8000, 45000][L] };
+      for (let depth = 1; depth <= maxD; depth++) {
+        let best = null, bv = -1e9;
+        for (const c of cols) {
+          const i = c4Row(b, c) * C4W + c; b[i] = B.p;
+          const v = c4Wins(b, i, B.p) ? 5000 : c4Search(b, B.p, 1 - B.p, depth - 1, -1e9, 1e9, budget) + Math.random() * [6, 2, 0.3][L];
+          b[i] = -1;
+          if (v > bv) { bv = v; best = c; }
+        }
+        if (budget.n > budget.max) break;
+        col = best;
+        if (bv >= 1000) break;
+      }
+    }
+    d.col = col;
+    drop(G, col);
+  }, turn);
+
+  // Dots & Boxes: take free boxes, never draw a third side if it can help it, give away as little as possible,
+  // and on Hard keep control at the end with the double-cross (leave the last two boxes of a chain)
+  const DL = (N + 1) * N + N * (N + 1);
+  const boxEdges = (r, c) => [['h', r * N + c], ['h', (r + 1) * N + c], ['v', r * (N + 1) + c], ['v', r * (N + 1) + c + 1]];
+  function dotsState(d) { return { h: d.h.slice(), v: d.v.slice(), box: d.box.slice() }; }
+  const taken = (S, e) => (e[0] === 'h' ? S.h : S.v)[e[1]] >= 0;
+  const sides = (S, r, c) => boxEdges(r, c).filter(e => taken(S, e)).length;
+  function allLines(S) { const o = []; for (let i = 0; i < S.h.length; i++) if (S.h[i] < 0) o.push(['h', i]); for (let i = 0; i < S.v.length; i++) if (S.v[i] < 0) o.push(['v', i]); return o; }
+  function boxesOf(e) {
+    const [k, i] = e, o = [];
+    if (k === 'h') { const r = Math.floor(i / N), c = i % N; if (r > 0) o.push([r - 1, c]); if (r < N) o.push([r, c]); }
+    else { const r = Math.floor(i / (N + 1)), c = i % (N + 1); if (c > 0) o.push([r, c - 1]); if (c < N) o.push([r, c]); }
+    return o;
+  }
+  const closes = (S, e) => boxesOf(e).filter(([r, c]) => S.box[r * N + c] < 0 && sides(S, r, c) === 3).length;
+  const safeLine = (S, e) => boxesOf(e).every(([r, c]) => sides(S, r, c) < 2);
+  const setLine = (S, e, p) => { (e[0] === 'h' ? S.h : S.v)[e[1]] = p; };
+  function giveaway(S, e) {
+    const T = { h: S.h.slice(), v: S.v.slice(), box: S.box.slice() };
+    setLine(T, e, 9);
+    let n = 0, again = true;
+    while (again) {
+      again = false;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (T.box[r * N + c] >= 0 || sides(T, r, c) !== 3) continue;
+        const last = boxEdges(r, c).find(x => !taken(T, x));
+        setLine(T, last, 9);
+        for (const [rr, cc] of boxesOf(last)) if (T.box[rr * N + cc] < 0 && sides(T, rr, cc) === 4) { T.box[rr * N + cc] = 9; n++; }
+        again = true;
+      }
+    }
+    return n;
+  }
+  function doubleCross(S) {
+    const cap = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (S.box[r * N + c] < 0 && sides(S, r, c) === 3) cap.push([r, c]);
+    if (cap.length !== 1) return null;
+    const [ar, ac] = cap[0], shared = boxEdges(ar, ac).find(e => !taken(S, e));
+    const nb = boxesOf(shared).filter(([r, c]) => !(r === ar && c === ac));
+    if (nb.length !== 1) return null;
+    const [br, bc] = nb[0];
+    if (S.box[br * N + bc] >= 0 || sides(S, br, bc) !== 2) return null;
+    const far = boxEdges(br, bc).find(e => !taken(S, e) && !(e[0] === shared[0] && e[1] === shared[1]));
+    if (!far) return null;
+    const beyond = boxesOf(far).filter(([r, c]) => !(r === br && c === bc));
+    if (beyond.length && sides(S, beyond[0][0], beyond[0][1]) >= 2) return null;
+    const rest = S.box.filter(v => v < 0).length - 2;
+    return rest >= 3 ? far : null;
+  }
+  Duel.ai('dots', (G, B, dt) => {
+    const d = G.d;
+    if (d.turn !== B.p) return;
+    if (B.wait(dt, [0.75, 0.6, 0.5][B.lvl])) return;
+    const S = dotsState(d), open = allLines(S), L = B.lvl;
+    if (!open.length) return;
+    const takers = open.filter(e => closes(S, e)), safe = open.filter(e => safeLine(S, e));
+    let pick;
+    if (L === 0) pick = takers.length && Math.random() < 0.75 ? Duel.pick(takers) : safe.length && Math.random() < 0.6 ? Duel.pick(safe) : Duel.pick(open);
+    else if (takers.length) pick = (L === 2 && !safe.length && doubleCross(S)) || takers.sort((a, b) => closes(S, b) - closes(S, a))[0];
+    else if (safe.length) pick = Duel.pick(safe);
+    else {
+      let bc = 1e9; pick = open[0];
+      for (const e of open) { const c = giveaway(S, e) + Math.random() * (L === 1 ? 0.6 : 0.01); if (c < bc) { bc = c; pick = e; } }
+    }
+    line(G, pick[0], pick[1]);
+  }, turn);
+
+  // Memory Match: remembers the cards it sees (Easy forgets a lot, Hard almost nothing)
+  Duel.ai('memory', (G, B, dt) => {
+    const d = G.d, L = B.lvl, M = B.m;
+    if (M.deck !== d.cards) { M.deck = d.cards; M.know = {}; M.seen = new Set(); }
+    // watch every card that's face up
+    d.cards.forEach((c, i) => {
+      if (c.up && !M.seen.has(i)) { M.seen.add(i); if (Math.random() < [0.45, 0.78, 0.97][L]) M.know[i] = c.e; }
+      if (!c.up) M.seen.delete(i);
+      if (c.got >= 0) delete M.know[i];
+    });
+    if (d.turn !== B.p || d.wait > 0 || d.open.length >= 2) return;
+    if (B.wait(dt, [0.85, 0.7, 0.6][L])) return;
+    // Easy and Normal slowly forget
+    if (L < 2) for (const i in M.know) if (Math.random() < [0.12, 0.04][L]) delete M.know[i];
+    const live = d.cards.map((c, i) => (c.got < 0 && !c.up ? i : -1)).filter(i => i >= 0);
+    const known = live.filter(i => M.know[i] != null), unknown = live.filter(i => M.know[i] == null);
+    let i;
+    if (d.open.length === 0) {
+      const pair = known.find(a => known.some(b => b !== a && M.know[b] === M.know[a]));
+      i = pair != null ? pair : unknown.length ? Duel.pick(unknown) : Duel.pick(live);
+    } else {
+      const first = d.cards[d.open[0]].e;
+      const match = known.find(k => M.know[k] === first);
+      i = match != null ? match : unknown.length ? Duel.pick(unknown) : Duel.pick(live);
+    }
+    if (i != null) flip(G, i);
+  }, G => G.d.turn);
+
 })();
 
 </script>
 <script>
 /* Version tag: when this copy was built, in your own time zone, shown on the home screen
    and in the menu, so you can tell whether the newest push has reached you yet.
-   build.py stamps 202611280406 (UTC, YYYYMMDDHHMM) and duels-version.json (the version file that
+   build.py stamps 202611301639 (UTC, YYYYMMDDHHMM) and duels-version.json (the version file that
    sits next to the page on the site). Every couple of minutes it checks that file and
    offers a reload when a newer version is live. */
 const BuildVer = (() => {
-  const B = '202611280406', FILE = 'duels-version.json';
+  const B = '202611301639', FILE = 'duels-version.json';
   const parse = b => { const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(String(b || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : null; };
   const fmt = d => d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const mine = parse(B);

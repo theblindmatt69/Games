@@ -26,7 +26,7 @@ h1 span{color:#ff4a5a;text-shadow:0 0 14px rgba(255,42,60,.85),0 0 40px rgba(255
 .door:hover,.door:focus-visible{transform:translateY(-6px);box-shadow:0 0 34px color-mix(in srgb,var(--c) 60%,transparent),0 30px 70px rgba(0,0,0,.6);outline:none}
 .door.g{--c:#36d36a}.door.y{--c:#f0b429}
 .door.h{--c:#c86bff}
-.door.wide{grid-column:1/-1}.door.p{--c:#2ec4a6}
+.door.wide{grid-column:1/-1}.door.t{--c:#3ea6ff}.door.p{--c:#2ec4a6}
 .art{height:150px;border-radius:16px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 28%,transparent),transparent 70%),#0d0506;border:1px solid rgba(255,255,255,.06)}
 .art svg{width:96px;height:96px;color:#fff;filter:drop-shadow(0 0 10px var(--c))}
 .door h2{margin:0;font-size:24px;letter-spacing:.04em}
@@ -53,13 +53,6 @@ footer{text-align:center;color:#7d5c62;font-size:13px;padding:22px 16px 30px}
 .sec header .ver{margin:0}
 .more{color:#ffd0d6;font-weight:800;text-decoration:none;font-size:14px;white-space:nowrap}
 .more:hover{text-decoration:underline}
-.duels{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.duel{--c:#888;display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:18px;color:inherit;text-decoration:none;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,#140809),#0e0506);border:1px solid color-mix(in srgb,var(--c) 50%,#2a1215);transition:transform .15s,box-shadow .15s}
-.duel:hover,.duel:focus-visible{transform:translateY(-3px);box-shadow:0 0 22px color-mix(in srgb,var(--c) 35%,transparent);outline:none}
-.duel .di{font-size:36px;line-height:1.1}
-.duel b{font-size:17px}
-.duel small{color:var(--muted);font-size:13px;line-height:1.45;flex:1}
-.duel i{font-style:normal;font-size:11.5px;font-weight:800;color:color-mix(in srgb,var(--c) 70%,#fff);margin-top:6px}
 .shelf{margin:46px 0 0;text-align:center;font-size:clamp(24px,3.4vw,32px);letter-spacing:.08em;font-weight:950}
 .shelf:before,.shelf:after{content:"";display:inline-block;width:60px;height:2px;margin:0 16px;vertical-align:middle;background:linear-gradient(90deg,transparent,#ff4a5a)}
 .shelf:after{background:linear-gradient(90deg,#ff4a5a,transparent)}
@@ -69,9 +62,8 @@ footer{text-align:center;color:#7d5c62;font-size:13px;padding:22px 16px 30px}
 .sec .shelf+.sub{text-align:left;margin:4px 0 14px!important;max-width:none;font-size:14.5px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
 .hide{display:none!important}
 .empty{color:var(--muted);text-align:center;padding:30px}
-@media(max-width:760px){.duels{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.duel{padding:13px}.duel small{font-size:12px}.chips{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none}}
+@media(max-width:760px){.chips{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none}}
 
-.duel .di svg{width:1em;height:1em;display:block}
 </style>
 </head>
 <body>
@@ -91,24 +83,16 @@ footer{text-align:center;color:#7d5c62;font-size:13px;padding:22px 16px 30px}
   </nav>
 
   <section class="sec" id="two">
-    <header><div><h3>Two players, one screen</h3><p>Grab a friend and share a phone, tablet or keyboard. Each of you takes a half (Blue uses W A S D, Red uses the arrow keys).</p></div>
-      <div><a class="more" href="duels.html">Open the Duel Arcade →</a><div class="ver" data-f="duels-version.json">Version …</div></div></header>
-    <div class="duels">
-      <a class="duel" data-tags="two action" href="duels.html#airhockey" style="--c:#36e0ff"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="5" fill="#36e0ff"/><circle cx="12" cy="15" r="2.2" fill="#0a1420"/><circle cx="12" cy="6" r="3" fill="#fff"/></svg></span><b>Air Hockey</b><small>Smash the puck into the other goal. First to 7.</small><i>Action</i></a>
-      <a class="duel" data-tags="two action" href="duels.html#pong" style="--c:#ffe066"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="3" height="10" rx="1.5" fill="#ffe066"/><rect x="18" y="10" width="3" height="10" rx="1.5" fill="#ffe066"/><circle cx="12" cy="12" r="2.3" fill="#fff"/></svg></span><b>Ping Pong</b><small>Classic paddle duel. The ball speeds up every hit.</small><i>Action</i></a>
-      <a class="duel" data-tags="two action" href="duels.html#sumo" style="--c:#ff9f43"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#ff9f43" stroke-width="1.8"/><circle cx="9" cy="12" r="3.2" fill="#3ea6ff"/><circle cx="15" cy="12" r="3.2" fill="#ff4d5e"/></svg></span><b>Sumo Push</b><small>Your wrestler spins. Tap to charge and shove the other one out of the ring.</small><i>Action</i></a>
-      <a class="duel" data-tags="two action" href="duels.html#tanks" style="--c:#7bd36b"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="18" height="6" rx="3" fill="#7bd36b"/><rect x="7" y="8" width="9" height="5" rx="1.5" fill="#7bd36b"/><path d="M15 10h7" stroke="#7bd36b" stroke-width="2" stroke-linecap="round"/></svg></span><b>Tank Duel</b><small>One-button tanks. Bullets bounce off walls, so watch your own shots.</small><i>Action</i></a>
-      <a class="duel" data-tags="two action" href="duels.html#cycles" style="--c:#b56bff"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V9h8v6h10" fill="none" stroke="#b56bff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="21" cy="15" r="1.8" fill="#fff"/></svg></span><b>Light Cycles</b><small>Leave a wall of light behind you. Make the other rider crash first.</small><i>Action</i></a>
-      <a class="duel" data-tags="two action" href="duels.html#paint" style="--c:#ff6bd6"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 4 1 6-1c1.5-1.5 1-4-1-6-2-3-4-6-7-6z" fill="#ff6bd6"/><circle cx="8" cy="10" r="1.6" fill="#fff"/><circle cx="12" cy="7" r="1.6" fill="#3ea6ff"/><circle cx="16" cy="10" r="1.6" fill="#ffe066"/></svg></span><b>Paint Wars</b><small>Roll your color over the floor. Most paint after 30 seconds wins the round.</small><i>Action</i></a>
-      <a class="duel" data-tags="two action" href="duels.html#dodge" style="--c:#ff7a45"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="9" r="5" fill="#ff7a45"/><path d="M3 21l8-8M5 15l5-4M9 19l4-5" stroke="#ff7a45" stroke-width="1.8" stroke-linecap="round" opacity=".7"/></svg></span><b>Asteroid Dodge</b><small>Rocks fly out of the middle at both of you. Last ship flying wins.</small><i>Action</i></a>
-      <a class="duel" data-tags="two brain" href="duels.html#quickdraw" style="--c:#f2a65a"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#f2a65a" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#f2a65a" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="#fff"/></svg></span><b>Quick Draw</b><small>Wait for DRAW, then tap first. Shoot too early and you lose the round.</small><i>Brain & reflex</i></a>
-      <a class="duel" data-tags="two brain" href="duels.html#tug" style="--c:#c9a46a"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13c3-3 5 3 8 0s5 3 8 0 3-1 4 0" fill="none" stroke="#c9a46a" stroke-width="2.6" stroke-linecap="round"/><path d="M12 7v10" stroke="#fff" stroke-width="1.6"/></svg></span><b>Tug of War</b><small>Mash as fast as you can to drag the rope over your line.</small><i>Brain & reflex</i></a>
-      <a class="duel" data-tags="two brain" href="duels.html#brain" style="--c:#ff6b9d"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="#ff6b9d" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg></span><b>Brain Battle</b><small>Quick-fire math, colors and spot-the-odd-one. First right answer scores.</small><i>Brain & reflex</i></a>
-      <a class="duel" data-tags="two brain" href="duels.html#rps" style="--c:#5ad1c8"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17" r="3.2" fill="none" stroke="#5ad1c8" stroke-width="2"/><circle cx="17.5" cy="17" r="3.2" fill="none" stroke="#5ad1c8" stroke-width="2"/><path d="M8.5 14.5L18 2.5M15.5 14.5L6 2.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><b>Rock Paper Scissors</b><small>Pick in secret, then reveal. Rock beats scissors, scissors beat paper, paper beats rock.</small><i>Brain & reflex</i></a>
-      <a class="duel" data-tags="two strategy" href="duels.html#ttt" style="--c:#3ea6ff"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l7 7m0-7l-7 7" stroke="#3ea6ff" stroke-width="2.4" stroke-linecap="round"/><circle cx="16.5" cy="16.5" r="4" fill="none" stroke="#ff4d5e" stroke-width="2.4"/></svg></span><b>Tic Tac Toe</b><small>Three in a row. First to win 3 games. Who goes first switches every game.</small><i>Board</i></a>
-      <a class="duel" data-tags="two strategy" href="duels.html#connect4" style="--c:#ffd54a"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.5" fill="#ffd54a"/><circle cx="16" cy="8" r="3.5" fill="#ff4d5e"/><circle cx="8" cy="16" r="3.5" fill="#ff4d5e"/><circle cx="16" cy="16" r="3.5" fill="#ffd54a"/></svg></span><b>Four in a Row</b><small>Drop discs and line up four in any direction. First to win 2 games.</small><i>Board</i></a>
-      <a class="duel" data-tags="two strategy" href="duels.html#dots" style="--c:#3ddc84"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14" fill="none" stroke="#3ddc84" stroke-width="2.2" stroke-linecap="round"/><g fill="#fff"><circle cx="5" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/><circle cx="5" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/></g></svg></span><b>Dots &amp; Boxes</b><small>Draw lines between dots. Close a box to claim it and go again.</small><i>Board</i></a>
-      <a class="duel" data-tags="two brain" href="duels.html#memory" style="--c:#b56bff"><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="9" height="13" rx="2" fill="#b56bff" transform="rotate(-10 7.5 11.5)"/><rect x="11" y="5" width="9" height="13" rx="2" fill="#f4eefc"/><path d="M15.5 9l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#b56bff"/></svg></span><b>Memory Match</b><small>Flip two cards a turn. Find a pair to keep it and go again.</small><i>Brain & reflex</i></a>
+    <header><div><h3>Two players, one screen</h3><p>Grab a friend and share a phone, tablet or keyboard, or take on the CPU when you're on your own.</p></div></header>
+    <div class="doors">
+    <a data-tags="two action brain strategy" class="door t wide" href="duels.html">
+      <div class="art"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="7" r="3" fill="#3ea6ff"/><path d="M2.5 19c0-3.3 2.2-6 5-6s5 2.7 5 6z" fill="#3ea6ff"/><circle cx="16.5" cy="7" r="3" fill="#ff4d5e"/><path d="M11.5 19c0-3.3 2.2-6 5-6s5 2.7 5 6z" fill="#ff4d5e"/></svg></div>
+      <h2>Two Player Games</h2>
+      <p>15 quick duels on one screen: Air Hockey, Ping Pong, Sumo Push, Tank Duel, Light Cycles, Paint Wars, Asteroid Dodge, Quick Draw, Tug of War, Brain Battle, Rock Paper Scissors, Tic Tac Toe, Four in a Row, Dots &amp; Boxes and Memory Match. Play a friend, or the CPU on Easy, Normal or Hard.</p>
+      <div class="meta"><span>2 players</span><span>15 games</span><span>vs CPU</span></div>
+      <div class="ver" data-f="duels-version.json">Version …</div>
+      <span class="play">PLAY</span>
+    </a>
     </div>
   </section>
 
@@ -258,11 +242,11 @@ footer{text-align:center;color:#7d5c62;font-size:13px;padding:22px 16px 30px}
   const chips = [...document.querySelectorAll('.chip')];
   function apply(tag) {
     for (const c of chips) c.classList.toggle('on', c.dataset.f === tag);
-    const cards = [...document.querySelectorAll('.sec .door, .sec .duel')];
+    const cards = [...document.querySelectorAll('.sec .door')];
     // a card without its own tags uses its section's tags
     for (const el of cards) { const t = (el.dataset.tags || el.closest('.sec').dataset.tags || '').split(' '); el.classList.toggle('hide', tag !== 'all' && !t.includes(tag)); }
     let any = false;
-    for (const s of document.querySelectorAll('.sec')) { const vis = [...s.querySelectorAll('.door, .duel')].some(el => !el.classList.contains('hide')); s.classList.toggle('hide', !vis); any = any || vis; }
+    for (const s of document.querySelectorAll('.sec')) { const vis = [...s.querySelectorAll('.door')].some(el => !el.classList.contains('hide')); s.classList.toggle('hide', !vis); any = any || vis; }
     document.getElementById('none').classList.toggle('hide', any);
   }
   for (const c of chips) c.addEventListener('click', () => { apply(c.dataset.f); history.replaceState(null, '', c.dataset.f === 'all' ? location.pathname : '#' + c.dataset.f); });
