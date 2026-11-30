@@ -6,13 +6,13 @@ Online browser games you play with friends from one link:
 - **Two Player Games** (the Duel Arcade): 15 two-player games for one screen (share a phone, tablet or keyboard): Air Hockey, Ping Pong, Sumo Push, Tank Duel, Light Cycles, Paint Wars, Asteroid Dodge, Quick Draw, Tug of War, Brain Battle, Rock Paper Scissors, Tic Tac Toe, Four in a Row, Dots & Boxes and Memory Match. No one to play? Switch the opponent to the CPU (Easy, Normal or Hard): it plays Red.
 - **Dead Deal**: a 3D card table. Play your cards, dodge the Deathcard, be the last one standing. Festive Misfortune mode included.
 - **Hold'em**: No-Limit Texas Hold'em for 2 to 8 players, with side pots, rising blinds and bots.
-- **Wall Go II**: the territory duel from The Devil's Plan (square and round pieces, move then build a wall, 2–4 players). Join from the Open rooms list; every move is graded and explained; rated games change your rating by result, play quality and territory, and your rating, the people you've played and your past games are remembered on each device. (Replaces Boxed In; boxed-in.html now forwards here.)
+- **Wall Go II**: the territory duel from The Devil's Plan (square and round pieces, move then build a wall, 2–4 players). Join with a room code, an invite link or the Open rooms list; every move is graded and explained; rated games change your rating by result, play quality and territory, and your rating, the people you've played and your past games are remembered on each device. (Replaces Boxed In; boxed-in.html now forwards here.)
 - **Dead Center**: race to the middle while dropping walls in everyone's way.
 - **House Edge**: an idle casino tycoon that keeps earning while you're away (single player, saves in your browser).
 
 <!-- CLASSICS:START -->
 ### Classic board games
-Online, 2 to 4 players, with bots. Every room is public: join from the Open rooms list on each game's home page (no codes needed). The 2-player games split 4 people into two tables, and give an odd player out a bot.
+Online, 2 to 4 players, with bots. Join from any computer or phone with the 5-letter room code or invite link, or pick a public room from the Open rooms list. Hosts can make a room private (code only). The 2-player games split 4 people into two tables, and give an odd player out a bot.
 
 - **Dots & Boxes**: draw lines, close boxes, go again; bonus boxes worth 2 (2 to 4 players).
 - **Four in a Row**: drop discs and line up four; wider boards for 3 or 4 players.

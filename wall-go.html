@@ -336,6 +336,8 @@ input:focus,select:focus{border-color:#fff}
 .why .cmp>div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .why .cmp>div:last-child{border-color:rgba(143,209,79,.4)}
 @media(max-width:600px){.why .cmp{grid-template-columns:1fr}}
+#codeIn{letter-spacing:.22em;font-weight:800}
+#codeIn::placeholder{letter-spacing:.02em;text-transform:none;font-weight:500}
 
 </style>
 </head>
@@ -394,9 +396,9 @@ input:focus,select:focus{border-color:#fff}
       <div class="stack"><button id="bHost" class="btn go big" type="button">Host a new game</button><button id="bLocal" class="btn big" type="button">Play on this device (no internet)</button>
         <div class="duo"><button id="rankCard" class="rankCard" type="button"></button><button id="bGames" class="btn big" type="button">My past games</button></div></div>
       <div class="sep">or join a friend's room</div>
+      <div class="row codeRow"><label for="codeIn">Room code</label><input id="codeIn" maxlength="6" placeholder="e.g. K7QX2" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><button id="bJoin" class="btn" type="button">Join</button></div>
       <div class="roomsHead"><span>Open rooms</span><span class="live"><i></i>Live</span></div>
       <div id="roomsList" class="roomsList"><div class="small empty">Looking for open rooms…</div></div>
-      <div class="hidden"><input id="codeIn" maxlength="6" aria-hidden="true" tabindex="-1"><button id="bJoin" type="button" tabindex="-1">Join</button></div>
       <div id="homeErr" class="err"></div>
       <div class="homeFoot"><a href="index.html">← All games</a></div>
     </div>
@@ -409,8 +411,10 @@ input:focus,select:focus{border-color:#fff}
         <div>
           <h2>Game lobby</h2>
           <div id="roomBits">
-            <div class="listed"><span class="dot2 live"></span><div><b>Your room is listed in Open rooms</b><small>Friends open Wall Go and pick your room. No codes to type.</small></div></div>
-            <div class="hidden"><span id="lobbyCode"></span><input id="inviteLink" readonly tabindex="-1"><button id="bCopy" type="button" tabindex="-1"></button></div>
+            <div class="small">Room code: tell your friends</div>
+            <div class="code" id="lobbyCode">-----</div>
+            <div class="row"><input id="inviteLink" readonly aria-label="Invite link"><button id="bCopy" class="btn" type="button">Copy link</button></div>
+            <div class="listed"><span class="dot2 live"></span><div><b>Also listed in Open rooms</b><small>Friends on any computer or phone can type the code, open the link, or pick your room from the list.</small></div></div>
             <div class="small" id="routes"></div>
           </div>
           <div id="offlineNote" class="small hidden">Playing on this device. Add CPUs, or friends sitting next to you who take turns on this screen.</div>
@@ -2239,7 +2243,7 @@ ${nt}`;Ze.test(B)&&(We(j),j=setTimeout(Ce,Bu),Xe(j))},Oe=()=>{h.iceGatheringStat
     mb.classList.toggle("hidden", S.role !== "host" || v.phase === "lobby");
     mb.innerHTML = "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"2.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg><span>Host" + (v.waiting.length ? " · " + v.waiting.length + " waiting" : "") + "</span>";
     mb.classList.toggle("attn", v.waiting.length > 0);
-    $("#info").innerHTML = (S.offline ? "Offline" : "Online room") + (v.gameNo && v.st ? " · Game <b>" + v.gameNo + "</b>" + (v.st.phase === "place" ? " · placing pieces" : " · move <b>" + (v.st.moveNo + 1) + "</b>") : "");
+    $("#info").innerHTML = (S.offline ? "Offline" : "Room <b>" + esc(S.code) + "</b>") + (v.gameNo && v.st ? " · Game <b>" + v.gameNo + "</b>" + (v.st.phase === "place" ? " · placing pieces" : " · move <b>" + (v.st.moveNo + 1) + "</b>") : "");
     if (v.phase === "lobby") { $("#matchBox").classList.add("hidden"); S.endHidden = false; renderLobby(v); renderGame(v, []); return; }
     $("#lobby").classList.add("hidden");
     renderGame(v, evs);

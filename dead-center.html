@@ -548,6 +548,8 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
 .endbox .trophy .big-ic{width:72px;height:72px}
 
 .stone .mk{width:56%;height:56%;display:block}
+/* toasts-bottom */
+@media (max-width:640px){#toasts{top:auto;bottom:calc(92px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -580,7 +582,7 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
           <button class="btn big" data-act="join">Join</button>
         </div>
         <div class="home-note" id="homeNote"></div>
-        <button class="btn ghost small" data-act="rules">How to play</button>
+        <div class="row-btns" style="justify-content:center"><button class="btn ghost small" data-act="rules">How to play</button><a class="btn ghost small" href="./">All games</a></div>
       </div>
           <div class="vertag" id="verTag"></div>
     </section>
@@ -2354,11 +2356,11 @@ const Room = (() => {
 <script>
 /* Version tag: when this copy was built, in your own time zone, shown on the home screen
    and in the menu, so you can tell whether the newest push has reached you yet.
-   build.py stamps 202611280359 (UTC, YYYYMMDDHHMM) and dead-center-version.json (the version file that
+   build.py stamps 202611301759 (UTC, YYYYMMDDHHMM) and dead-center-version.json (the version file that
    sits next to the page on the site). Every couple of minutes it checks that file and
    offers a reload when a newer version is live. */
 const BuildVer = (() => {
-  const B = '202611280359', FILE = 'dead-center-version.json';
+  const B = '202611301759', FILE = 'dead-center-version.json';
   const parse = b => { const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(String(b || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : null; };
   const fmt = d => d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const mine = parse(B);

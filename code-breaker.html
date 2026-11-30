@@ -575,12 +575,38 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
 .picker button .mk [stroke]{stroke:#eeedf2;fill:none}
 .endbox .trophy{font-size:0;line-height:0;display:grid;place-items:center}
 .endbox .trophy .big-ic{width:72px;height:72px}
+
+/* ---- room codes + UI fixes ---- */
+.home-card .or{margin:2px 0}
+.join-row .field{font-size:18px;padding-left:10px;padding-right:10px}
+.join-row .btn{min-width:96px}
+button.room-chip{font:inherit;font-weight:800;font-size:13px;color:inherit;cursor:pointer}
+button.room-chip:hover{border-color:var(--acc)}
+.room-chip .rcode{letter-spacing:.16em;color:var(--acc)}
+.room-chip .rname{overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-weight:700}
+.code-big.coded{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.code-big.coded .cwrap{display:flex;flex-direction:column;gap:2px;margin-right:auto}
+.code-big .btn .ic{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.listbtn.on{border-color:color-mix(in srgb,var(--acc) 60%,transparent);color:#fff}
+.tagp{font-size:12px;color:var(--muted);padding:6px 10px;border-radius:999px;border:1px solid var(--line2)}
+.code-big .hint{flex-basis:100%;font-size:12px;color:var(--muted)}
+.logo h1{overflow-wrap:anywhere}
+.lobby-head .routes{align-content:flex-start}
+.lobby-head .routes b{margin-bottom:4px}
+@media (max-width:520px){
+  .logo h1{font-size:clamp(26px,8.6vw,38px);letter-spacing:.06em}
+  .code-big .code{font-size:30px}
+  .room-chip .rname{display:none}
+  .join-row .btn{min-width:80px}
+}
+/* toasts-bottom */
+@media (max-width:640px){#toasts{top:auto;bottom:calc(92px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="topbar" class="hidden">
-    <div class="tb-left"><a class="mini-logo" href="./" title="Back to Matt's Game Room" style="color:inherit;text-decoration:none">CODE<b>BREAKER</b></a><span class="room-chip"><i></i><span id="tbRoom">Room</span></span></div>
+    <div class="tb-left"><a class="mini-logo" href="./" title="Back to Matt's Game Room" style="color:inherit;text-decoration:none">CODE<b>BREAKER</b></a><button class="room-chip" data-act="copy" title="Copy the invite link"><i></i><span class="rcode" id="tbCode"></span><span class="rname" id="tbRoom">Room</span></button></div>
     <div class="tb-right">
       <button class="net" id="tbNet" data-act="routes"><i></i><span id="tbNetTxt">Online</span></button>
       <button class="icon-btn" data-act="sound" id="tbSound" title="Sound"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -602,6 +628,11 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
           <input class="field" id="nameIn" maxlength="16" placeholder="Your name" autocomplete="off">
         </div>
         <button class="btn primary big" data-act="host">Host a room</button>
+        <div class="or">or join with a room code</div>
+        <div class="join-row">
+          <input class="field" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Room code">
+          <button class="btn big" data-act="join">Join</button>
+        </div>
         <div class="home-note" id="homeNote"></div>
         <div class="row-btns" style="justify-content:center"><button class="btn ghost small" data-act="rules">How to play</button><a class="btn ghost small" href="./">All games</a></div>
       </div>
@@ -2237,7 +2268,7 @@ window.Says = Says;
 
 /* =====================================================================
    ROOM — everything the host runs: members, bots, kicks, join-back requests,
-   chat, settings and the game loop. Every room is listed in Open rooms.
+   chat, settings and the game loop. Public rooms are listed in Open rooms.
    Every player (the host too) only ever receives a personalised view, so
    hidden things (fleets, codes) stay hidden.
    ===================================================================== */
@@ -2268,7 +2299,7 @@ const Room = (() => {
     R.members.push({ cid: ids.cid, dev: ids.dev, name: cleanName(prof.name), avatar: cleanAv(prof.avatar), color: cleanCol(prof.color), host: true, bot: false, link: SELF, conn: true, via: 'self', spec: false, wins: 0, games: 0 });
     Net.openRoom({ onOpen, onMsg, onClose }, st => { if (R) { R.routes = st; push(); } onStatus && onStatus(st); }).then(code => {
       R.code = code;
-      sys('Your room is open and listed in Open rooms. Friends can join from the game\'s home page.');
+      sys(`Your room code is ${code}. Friends on any computer or phone can type it on the game's home page, open your invite link, or pick your room from Open rooms.`);
       startLoop();
       onReady(code);
       push();
@@ -2632,11 +2663,11 @@ const Room = (() => {
 
 /* Version tag: when this copy was built, in your own time zone, shown on the home screen
    and in the menu, so you can tell whether the newest push has reached you yet.
-   build.py stamps 202611280353 (UTC, YYYYMMDDHHMM) and code-breaker-version.json (the version file that
+   build.py stamps 202611301759 (UTC, YYYYMMDDHHMM) and code-breaker-version.json (the version file that
    sits next to the page on the site). Every couple of minutes it checks that file and
    offers a reload when a newer version is live. */
 const BuildVer = (() => {
-  const B = '202611280353', FILE = 'code-breaker-version.json';
+  const B = '202611301759', FILE = 'code-breaker-version.json';
   const parse = b => { const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(String(b || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : null; };
   const fmt = d => d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const mine = parse(B);
@@ -2774,7 +2805,7 @@ window.GUI = SH => {
    rooms list, lobby, game frame, menus, chat, sounds, effects and the
    join / reconnect flow. Same look and flow as Boxed In and Hold'em.
    The board itself comes from the game file (window.GUI).
-   Joining is through the Open rooms list only: no codes to type.
+   Join by room code, invite link, or the Open rooms list.
    ===================================================================== */
 (() => {
 'use strict';
@@ -2993,6 +3024,7 @@ function render() {
 function renderTop() {
   const hn = hostName();
   $('tbRoom').textContent = hn ? `${hn}'s room` : 'Room';
+  $('tbCode').textContent = A.code || '';
   $('tbSound').innerHTML = A.sound ? '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const u = $('tbUnread');
   u.textContent = A.unread; u.classList.toggle('hidden', !A.unread || (A.sideOpen && A.tab === 'chat'));
@@ -3027,8 +3059,16 @@ function renderRooms() {
     return `<button class="rrow" data-act="joinroom" data-code="${esc(r.code)}"><span class="avatar" style="--av:40px;--c:#2a3346">${markSVG(r.av)}</span><span class="ri"><b>${esc(r.host)}'s room</b><small>${r.n}/${r.max} players${r.bots ? ` (${r.bots} bot${r.bots > 1 ? 's' : ''})` : ''}${r.specs ? ` · ${r.specs} watching` : ''} · ${lobby ? (full ? 'Full: you can watch' : 'In the lobby') : 'Playing: you can watch'}</small></span><span class="rjoin ${lobby && !full ? '' : 'watch'}">${lobby && !full ? 'Join' : 'Watch'}</span></button>`;
   }).join('');
   const empty = searching ? '<div class="rempty"><div class="spinner small"></div>Looking for open rooms…</div>' : '<div class="rempty">No open rooms right now.<br>Host one and it shows up here for everyone.</div>';
-  setHTML(el, `<div class="rc-head"><h3>Open rooms</h3><span class="live"><i></i>${list.length ? list.length + ' live' : 'Live'}</span></div><div class="rlist">${rows || empty}</div><div class="rc-foot">Every room shows up here. Pick one to join, or host your own.</div>`);
+  setHTML(el, `<div class="rc-head"><h3>Open rooms</h3><span class="live"><i></i>${list.length ? list.length + ' live' : 'Live'}</span></div><div class="rlist">${rows || empty}</div><div class="rc-foot">Pick a room to join. Got a code from a friend? Type it in the Join box.</div>`);
 }
+function inviteText() { return /^https?:/.test(location.protocol) ? location.origin + location.pathname + '#' + A.code : A.code; }
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); toast(label + ' copied!', 'good'); return; } catch (e) { /* fall back */ }
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(label + ' copied!', 'good'); } catch (e) { toast('The room code is ' + A.code, 'err'); }
+  ta.remove();
+}
+function setHash(code) { try { history.replaceState(null, '', code ? location.pathname + location.search + '#' + code : location.pathname + location.search); } catch (e) { /* */ } }
 function note(text, err) { const n = $('homeNote'); n.textContent = text || ''; n.classList.toggle('err', !!err); }
 function saveName() {
   const v = $('nameIn').value.replace(/[<>]/g, '').trim().slice(0, 16);
@@ -3062,7 +3102,7 @@ function renderLobby() {
   const v = A.v, host = isHost(), S = v.settings, MAX = GE.MAX_SEATS;
   const ps = v.members.filter(m => !m.spec), specs = v.members.filter(m => m.spec);
   let rows = ps.map(m => prow(m, host)).join('');
-  if (ps.length < MAX) rows += `<div class="empty-slot">${host ? 'Empty seat: wait for someone from Open rooms or add a bot' : 'Waiting for more players…'}</div>`;
+  if (ps.length < MAX) rows += `<div class="empty-slot">${host ? 'Empty seat: share the room code or add a bot' : 'Waiting for more players…'}</div>`;
   const specHTML = specs.length ? `<h3 style="margin-top:14px">Watching <span>${specs.length}</span></h3><div class="plist">${specs.map(m => prow(m, host)).join('')}</div>` : '';
   const st = v.routes || {};
   const routes = host
@@ -3083,7 +3123,7 @@ function renderLobby() {
     ? `<button class="btn primary big" data-act="start" ${ps.length < 2 ? 'disabled' : ''}>▶ Start game</button><span class="note">${ps.length < 2 ? 'You need at least 2 players. Add a bot to test!' : `${ps.length} players ready`}</span>`
     : `<span class="note">${me && me.spec ? 'The room is full. You\'re watching.' : 'Waiting for the host to start…'}</span><button class="btn small" data-act="leave">Leave room</button>`;
   setHTML($('scr-lobby'), `<div class="lobby">
-    <div class="lobby-head"><div class="code-big listed"><span class="lic"></span><div><b>${esc(hostName())}'s room</b><small>Listed in Open rooms on the ${esc(GU.title)} home page</small></div></div>${routes}</div>
+    <div class="lobby-head"><div class="code-big coded"><div class="cwrap"><div class="lbl">Room code</div><div class="code">${esc(A.code || '-----')}</div></div><button class="btn small" data-act="copy"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Copy invite link</button>${host ? `<button class="btn small listbtn ${v.listed ? 'on' : ''}" data-act="listed" title="Show this room in Open rooms on everyone's home page">${v.listed ? 'Public: in Open rooms' : 'Private: code only'}</button>` : `<span class="tagp">${v.listed ? 'Public room' : 'Private room'}</span>`}<div class="hint">${esc(hostName())}'s room. Friends on another computer or phone type this code on the ${esc(GU.title)} home page${v.listed ? ', or pick the room from Open rooms' : ''}.</div></div>${routes}</div>
     <div class="lobby-grid">
       <div class="panel"><h3>Players <span>${ps.length}/${MAX}</span></h3><div class="plist">${rows}</div>
         ${host ? `<div class="row-btns"><button class="btn small" data-act="addbot" ${ps.length >= MAX ? 'disabled' : ''}>Add bot</button><button class="btn small ghost" data-act="rules">Rules</button></div>` : `<div class="row-btns"><button class="btn small ghost" data-act="rules">Rules</button></div>`}${specHTML}</div>
@@ -3212,12 +3252,13 @@ function modalHTML(md, g) {
         if (playing) b.push('<button class="btn" data-act="endgame">End game</button>');
         if (inGame) b.push('<button class="btn" data-act="tolobby">Back to lobby</button>');
       }
+      b.push('<button class="btn" data-act="copy">Copy invite link</button>');
       b.push('<button class="btn" data-act="rules">How to play</button>');
       b.push('<button class="btn" data-act="profile">Edit name & avatar</button>');
       b.push(`<button class="btn" data-act="sound">${A.sound ? 'Mute sounds' : 'Turn sounds on'}</button>`);
       b.push(isHost() ? '<button class="btn" data-act="closeroom" style="color:#ff8a93">✕ Close the room</button>' : '<button class="btn" data-act="leave" style="color:#ff8a93">Leave room</button>');
       b.push('<button class="btn ghost" data-act="mclose">Back to the game</button>');
-      return `<div class="mbox"><h2>${isHost() ? 'Host menu' : '☰ Menu'}</h2><p>${esc(hostName())}'s room · listed in Open rooms</p><div class="mbtns">${b.join('')}</div>${BuildVer.html()}</div>`;
+      return `<div class="mbox"><h2>${isHost() ? 'Host menu' : '☰ Menu'}</h2><p>${esc(hostName())}'s room · code <b class="mcode">${esc(A.code || '')}</b> · ${v && v.listed ? 'in Open rooms' : 'private'}</p><div class="mbtns">${b.join('')}</div>${BuildVer.html()}</div>`;
     }
     case 'routes': {
       const st = (v && v.routes) || {};
@@ -3341,11 +3382,12 @@ function hostRoom() {
   if (!saveName()) return;
   SFX.unlock();
   A.role = 'host'; A.leaving = false;
-  A.waiting = { title: 'Opening your room…', text: 'Setting up every connection route and listing it in Open rooms.', btns: [] };
+  A.waiting = { title: 'Opening your room…', text: 'Making a room code and setting up every connection route.', btns: [] };
   show();
   Room.open(prof, { cid, dev }, clientRecv, code => {
     A.code = code; A.waiting = null;
-    toast('Your room is open and listed!', 'good');
+    toast('Room ' + code + ' is open. Share the code!', 'good');
+    setHash(code);
     render();
   }, st => { A.routes = st; if (A.v) renderTop(); });
 }
@@ -3356,6 +3398,7 @@ async function joinRoom(code, isRetry, label) {
   if (!isRetry && !saveName()) return false;
   SFX.unlock();
   A.role = 'guest'; A.code = code; A.leaving = false;
+  setHash(code);
   const steps = Object.keys(STEP_LABELS).map(k => ({ k, label: STEP_LABELS[k], st: k === 'local' ? 'on' : '' }));
   if (!isRetry) { A.waiting = { title: `Joining ${label || 'the room'}…`, text: 'Trying every route until one gets through.', steps }; show(); }
   const via = await Net.join(code, { onMsg: clientRecv, onClose: lost }, k => {
@@ -3395,6 +3438,7 @@ function leaveRoom(silent) {
   A.leaving = true;
   if (A.role === 'host') Room.cmd.closeRoom();
   else if (A.role === 'guest') { if (!silent) toHost({ t: 'leave' }); setTimeout(() => Net.leave(), silent ? 0 : 250); }
+  setHash(null);
   A.role = null; A.v = null; A.code = null; A.chat = []; A.modal = null; A.waiting = null; A.reconnecting = false; A.unread = 0; A.watch = null;
   if (GU.reset) GU.reset();
   document.querySelectorAll('.reqt').forEach(e => e.remove());
@@ -3404,7 +3448,10 @@ function leaveRoom(silent) {
 /* ============================== INPUT ============================== */
 const H = {
   host: () => hostRoom(),
-  joinroom: el => { const r = (A.rooms || []).find(x => x.code === el.dataset.code); joinRoom(el.dataset.code, false, r ? r.host + "'s room" : ''); },
+  join: () => joinRoom($('codeIn').value),
+  copy: () => { if (A.code) copyText(inviteText(), /^https?:/.test(location.protocol) ? 'Invite link' : 'Room code'); },
+  listed: () => { if (isHost() && A.v) Room.cmd.setListed(!A.v.listed); },
+  joinroom: el => { $('codeIn').value = el.dataset.code; const r = (A.rooms || []).find(x => x.code === el.dataset.code); joinRoom(el.dataset.code, false, r ? r.host + "'s room" : ''); },
   cancelwait: () => leaveRoom(true),
   home: () => leaveRoom(true),
   rejoin: () => { const c = A.code; A.waiting = null; A.role = null; joinRoom(c); },
@@ -3441,7 +3488,7 @@ const H = {
   set: el => { if (isHost()) Room.cmd.settings({ [el.dataset.k]: el.dataset.v }); },
   setb: el => { if (isHost()) Room.cmd.settings({ [el.dataset.k]: !A.v.settings[el.dataset.k] }); },
   start: () => { const e = Room.cmd.start(); if (e) toast(e, 'err'); },
-  leave: () => confirmBox('Leave the room?', A.v && A.v.phase === 'game' && game() && game().phase !== 'over' ? "You'll be out of this game." : 'You can join again from Open rooms.', 'Leave', () => leaveRoom(false)),
+  leave: () => confirmBox('Leave the room?', A.v && A.v.phase === 'game' && game() && game().phase !== 'over' ? "You'll be out of this game." : 'You can join again with the room code.', 'Leave', () => leaveRoom(false)),
   closeroom: () => confirmBox('Close the room?', 'Everyone gets disconnected and the game ends.', 'Close room', () => leaveRoom(false)),
   endgame: () => confirmBox('End this game?', 'Nobody wins this round. You can play again right after.', 'End game', () => Room.cmd.endGame()),
   tolobby: () => { closeModal(); Room.cmd.toLobby(); },
@@ -3466,8 +3513,9 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && A.modal) { closeModal(); return; }
-  if (e.key === 'Enter' && document.activeElement === $('nameIn')) { hostRoom(); return; }
-  if (GU.key && !A.modal && document.activeElement !== $('chatIn') && document.activeElement !== $('nameIn')) GU.key(e);
+  if (e.key === 'Enter' && document.activeElement === $('codeIn')) { joinRoom($('codeIn').value); return; }
+  if (e.key === 'Enter' && document.activeElement === $('nameIn')) { if ($('codeIn').value.length === 5) joinRoom($('codeIn').value); else hostRoom(); return; }
+  if (GU.key && !A.modal && document.activeElement !== $('chatIn') && document.activeElement !== $('nameIn') && document.activeElement !== $('codeIn')) GU.key(e);
 });
 $('chatForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -3476,6 +3524,7 @@ $('chatForm').addEventListener('submit', e => {
   i.value = '';
   toHost({ t: 'chat', text: t });
 });
+$('codeIn').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5); if (v !== e.target.value) e.target.value = v; });
 $('nameIn').addEventListener('change', () => { const v = $('nameIn').value.replace(/[<>]/g, '').trim().slice(0, 16); if (v) { prof.name = v; store.set('dd_prof', prof); } });
 let rz = null;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (A.v && A.v.phase === 'game') renderGame(); }, 120); });
@@ -3483,6 +3532,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) Net.
 window.addEventListener('beforeunload', () => { if (A.role === 'guest') Net.leave(); });
 
 /* ============================== START ============================== */
+const hashCode = (location.hash || '').replace('#', '').toUpperCase();
+if (/^[A-Z]{5}$/.test(hashCode) && !/[?&]auto=/.test(location.search)) {
+  $('codeIn').value = hashCode;
+  note(`You're invited to room ${hashCode}. Check your name, then press Join.`);
+  setTimeout(() => { try { $('codeIn').focus(); } catch (e) { /* */ } }, 50);
+}
 show();
 requestAnimationFrame(frame);
 if (/[?&]auto=/.test(location.search)) {     // test helper: ?auto=host&name=X or ?auto=CODE&name=X
