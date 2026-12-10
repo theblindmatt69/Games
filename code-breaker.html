@@ -533,6 +533,23 @@ a.btn{text-decoration:none;color:inherit}
 .fb i{width:10px;height:10px;border-radius:50%;background:#05080c;box-shadow:inset 0 1px 2px rgba(0,0,0,.9)}
 .fb i.b{background:#f4f7fb;box-shadow:0 0 6px rgba(255,255,255,.6)}
 .fb i.w{background:transparent;box-shadow:inset 0 0 0 2px #f4f7fb}
+.mpeg{position:relative;display:inline-grid;border-radius:50%}
+.mpeg.mk2 .peg{box-shadow:0 0 0 3px #2ed573,0 0 12px rgba(46,213,115,.55)}
+.mpeg.mk1 .peg{box-shadow:0 0 0 3px #ffb020}
+.mpeg.mk0 .peg{opacity:.32;filter:saturate(.35)}
+.mkb{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 2px #0d1219}
+.mkb svg{width:11px;height:11px}
+.mpeg .mkb{position:absolute;right:-5px;bottom:-4px}
+.mkb.mk2{background:#2ed573}.mkb.mk1{background:#ffb020}.mkb.mk0{background:#4a5566}
+.cbrow .pegs{gap:9px}
+.fbt{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12px;font-weight:800;white-space:nowrap}
+.fbt.sm{flex-direction:row;font-size:11px;color:var(--muted);margin-left:0}
+.ct.c2{color:#2ed573}.ct.c1{color:#ffb020}.ct.c0{color:var(--dim)}
+.mleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-2px 0 8px;font-size:12px;color:var(--muted)}
+.mleg span{display:inline-flex;align-items:center;gap:6px}
+.mini{display:flex;gap:3px}
+.mini i{width:12px;height:12px;border-radius:3px;background:#2a3340}
+.mini i.mk2{background:#2ed573}.mini i.mk1{background:#ffb020}
 .pal{display:flex;gap:8px;flex-wrap:wrap;padding:8px 2px 2px}
 .pb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pg) 60%,#fff),var(--pg) 55%,color-mix(in srgb,var(--pg) 65%,#000));box-shadow:0 3px 0 rgba(0,0,0,.5);transition:transform .1s}
 .pb:hover{transform:translateY(-3px) scale(1.05)}
@@ -1021,6 +1038,14 @@ function score(guess, code) {
   for (const k in cg) w += Math.min(cg[k], cc[k] || 0);
   return { b, w };
 }
+// per-peg marks: 2 = right spot, 1 = in the code but a different spot, 0 = not in the code
+// (repeats count only as often as the code has them, right-spot pegs first)
+function marks(guess, code) {
+  const m = new Array(code.length).fill(0), left = {};
+  for (let i = 0; i < code.length; i++) { if (guess[i] === code[i]) m[i] = 2; else left[code[i]] = (left[code[i]] || 0) + 1; }
+  for (let i = 0; i < code.length; i++) if (m[i] !== 2 && left[guess[i]] > 0) { m[i] = 1; left[guess[i]]--; }
+  return m;
+}
 function allCodes(P, K, dup) {
   const out = [], cur = [];
   (function rec() {
@@ -1036,15 +1061,15 @@ const spec = {
   id: 'codebreaker', version: 1, maxSeats: 4, minSeats: 2, turnTime: 60,
   cols: [{ n: 'Red', c: '#ff5a6a' }, { n: 'Cyan', c: '#38d9e8' }, { n: 'Gold', c: '#ffcb3d' }, { n: 'Violet', c: '#b07cff' }],
   settings: {
-    defaults: { pegs: 4, colours: 6, dup: true, codes: 3, spy: false },
-    clean(o) { o.pegs = Core.pick(+o.pegs, [4, 5], 4); o.colours = Core.pick(+o.colours, [6, 8], 6); o.dup = !!o.dup; o.codes = Core.pick(+o.codes, [1, 3, 5], 3); o.spy = !!o.spy; },
+    defaults: { pegs: 4, colours: 6, dup: true, codes: 3, spy: false, marks: true },
+    clean(o) { o.pegs = Core.pick(+o.pegs, [4, 5], 4); o.colours = Core.pick(+o.colours, [6, 8], 6); o.dup = !!o.dup; o.codes = Core.pick(+o.codes, [1, 3, 5], 3); o.spy = !!o.spy; o.marks = o.marks !== false; },
   },
-  publicSettings: S => ({ pegs: S.pegs, colours: S.colours, dup: S.dup, codes: S.codes, spy: S.spy }),
-  intro: G => `New game of Code Breaker: ${G.S.codes} code${G.S.codes > 1 ? 's' : ''}, ${G.S.pegs} pegs, ${G.S.colours} colours${G.S.dup ? ', repeats allowed' : ', no repeats'}. Everyone cracks the same code at once.`,
+  publicSettings: S => ({ pegs: S.pegs, colours: S.colours, dup: S.dup, codes: S.codes, spy: S.spy, marks: S.marks !== false }),
+  intro: G => `New game of Code Breaker: ${G.S.codes} code${G.S.codes > 1 ? 's' : ''}, ${G.S.pegs} pegs, ${G.S.colours} colours${G.S.dup ? ', repeats allowed' : ', no repeats'}${G.S.marks !== false ? '' : ', counts-only hints'}. Everyone cracks the same code at once.`,
   mode: () => 'simul',
   init(C) {
     const S = C.S;
-    C.T.s = { P: S.pegs, K: S.colours, dup: S.dup, codes: S.codes, codeNo: 0, code: null, round: 1, phase: 'guess', until: 0, guesses: [], pending: [], points: new Array(C.n).fill(0), total: new Array(C.n).fill(0), cracked: [], history: [] };
+    C.T.s = { P: S.pegs, K: S.colours, dup: S.dup, marks: S.marks !== false, codes: S.codes, codeNo: 0, code: null, round: 1, phase: 'guess', until: 0, guesses: [], pending: [], points: new Array(C.n).fill(0), total: new Array(C.n).fill(0), cracked: [], history: [] };
     newCode(C);
   },
   clean: x => ({ a: String(x.a || ''), g: Array.isArray(x.g) ? x.g.slice(0, 5).map(n => Math.round(+n)) : [] }),
@@ -1081,11 +1106,11 @@ const spec = {
     const s = C.T.s;
     const showCode = s.phase === 'reveal' || C.T.done;
     return {
-      P: s.P, K: s.K, dup: s.dup, codes: s.codes, codeNo: s.codeNo, round: s.round, max: MAX_ROUNDS, phase: s.phase, revealIn: Math.max(0, s.until - C.G.now),
+      P: s.P, K: s.K, dup: s.dup, marks: s.marks !== false, codes: s.codes, codeNo: s.codeNo, round: s.round, max: MAX_ROUNDS, phase: s.phase, revealIn: Math.max(0, s.until - C.G.now),
       code: showCode ? s.code.slice() : null,
-      mine: p >= 0 ? s.guesses[p].map(x => ({ g: x.g, b: x.b, w: x.w })) : null,
+      mine: p >= 0 ? s.guesses[p].map(x => ({ g: x.g, b: x.b, w: x.w, m: s.marks !== false ? x.m : null })) : null,
       pending: p >= 0 && s.pending[p] ? s.pending[p].slice() : null,
-      rivals: C.T.seats.map((gi, q) => ({ q, rows: s.guesses[q].map(x => ({ b: x.b, w: x.w, g: (C.S.spy || showCode) && q !== p ? x.g : null })), locked: !!s.pending[q], cracked: s.cracked[q] || 0 })),
+      rivals: C.T.seats.map((gi, q) => ({ q, rows: s.guesses[q].map(x => ({ b: x.b, w: x.w, m: s.marks !== false ? x.m : null, g: (C.S.spy || showCode) && q !== p ? x.g : null })), locked: !!s.pending[q], cracked: s.cracked[q] || 0 })),
       points: s.points.slice(), history: s.history.slice(),
     };
   },
@@ -1112,7 +1137,7 @@ function resolve(C) {
     const g = s.pending[p];
     if (!g) continue;
     const f = score(g, s.code);
-    s.guesses[p].push({ g, b: f.b, w: f.w });
+    s.guesses[p].push({ g, b: f.b, w: f.w, m: marks(g, s.code) });
     s.total[p]++;
     if (f.b === s.P) { crackers.push(p); s.cracked[p] = s.round; }
     else if (f.b === s.P - 1 && C.isBot(p) && C.rng() < 0.4) C.fx({ kind: 'close', who: p });
@@ -1154,7 +1179,10 @@ function botGuess(C, p, level) {
     if (s.dup && level !== 'easy') { const a = C.rint(s.K); let b = C.rint(s.K); if (b === a) b = (a + 1) % s.K; return Array.from({ length: s.P }, (x, i) => (i < s.P / 2 ? a : b)); }
     return rnd(all);
   }
-  const fits = (c, rows) => rows.every(r => { const f = score(r.g, c); return f.b === r.b && f.w === r.w; });
+  const useM = s.marks !== false;
+  const fbKey = (g, c) => { if (useM) return marks(g, c).join(''); const f = score(g, c); return f.b * 10 + f.w; };
+  const rowKey = r => useM ? r.m.join('') : r.b * 10 + r.w;
+  const fits = (c, rows) => rows.every(r => fbKey(r.g, c) === rowKey(r));
   if (level === 'easy') {
     if (C.rng() < 0.35) return rnd(all);
     const last = mine.slice(-2);
@@ -1174,7 +1202,7 @@ function botGuess(C, p, level) {
   let best = cand[0], bv = 1e9;
   for (const g of cand) {
     const parts = {};
-    for (const c of test) { const f = score(g, c); const k = f.b * 10 + f.w; parts[k] = (parts[k] || 0) + 1; }
+    for (const c of test) { const k = fbKey(g, c); parts[k] = (parts[k] || 0) + 1; }
     let worst = 0; for (const k in parts) worst = Math.max(worst, parts[k]);
     if (worst < bv) { bv = worst; best = g; }
   }
@@ -1183,6 +1211,7 @@ function botGuess(C, p, level) {
 
 const GE = Core.make(spec);
 GE.score = score;
+GE.marks = marks;
 if (typeof module !== 'undefined' && module.exports) module.exports = GE;
 else root.GE = GE;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2663,11 +2692,11 @@ const Room = (() => {
 
 /* Version tag: when this copy was built, in your own time zone, shown on the home screen
    and in the menu, so you can tell whether the newest push has reached you yet.
-   build.py stamps 202611301759 (UTC, YYYYMMDDHHMM) and code-breaker-version.json (the version file that
+   build.py stamps 202612101645 (UTC, YYYYMMDDHHMM) and code-breaker-version.json (the version file that
    sits next to the page on the site). Every couple of minutes it checks that file and
    offers a reload when a newer version is live. */
 const BuildVer = (() => {
-  const B = '202611301759', FILE = 'code-breaker-version.json';
+  const B = '202612101645', FILE = 'code-breaker-version.json';
   const parse = b => { const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(String(b || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : null; };
   const fmt = d => d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const mine = parse(B);
@@ -2713,11 +2742,27 @@ window.GUI = SH => {
   let slots = [], key = '';
 
   const peg = (k, cls, extra) => k == null || k < 0 ? `<span class="peg empty ${cls || ''}" ${extra || ''}></span>` : `<span class="peg ${cls || ''}" style="--pg:${PEG[k]}" title="${PN[k]}" ${extra || ''}><i>${k + 1}</i></span>`;
+  // hint icons: drawn, no emojis
+  const ICO = [
+    '<svg viewBox="0 0 12 12"><path d="M3.2 3.2l5.6 5.6M8.8 3.2l-5.6 5.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    '<svg viewBox="0 0 12 12"><path d="M2.2 4.2h7.2M7.4 2.2l2 2-2 2M9.8 7.8H2.6M4.6 5.8l-2 2 2 2" fill="none" stroke="#1b1300" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 12 12"><path d="M2.6 6.3l2.3 2.3 4.6-5" fill="none" stroke="#04210f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'];
+  const MK = ['mk0', 'mk1', 'mk2'];
+  const MTIP = ['not in the code', 'in the code, wrong spot', 'right spot'];
+  const badge = m => `<b class="mkb ${MK[m]}">${ICO[m]}</b>`;
+  // one guess with a mark on every peg
+  const markedPegs = (g, m) => `<span class="pegs">${g.map((k, i) => `<span class="mpeg ${MK[m[i]]}" title="${PN[k]} (${k + 1}): ${MTIP[m[i]]}">${peg(k)}${badge(m[i])}</span>`).join('')}</span>`;
+  // plain words instead of a dot grid
   function fb(b, w, P) {
-    let o = '';
-    for (let i = 0; i < P; i++) o += `<i class="${i < b ? 'b' : i < b + w ? 'w' : ''}"></i>`;
-    return `<span class="fb fb${P}" title="${b} right spot · ${w} right colour, wrong spot">${o}</span>`;
+    const parts = [];
+    if (b) parts.push(`<span class="ct c2">${b} right spot</span>`);
+    if (w) parts.push(`<span class="ct c1">${w} wrong spot</span>`);
+    if (!parts.length) parts.push('<span class="ct c0">none in the code</span>');
+    return `<span class="fbt">${parts.join('')}</span>`;
   }
+  // rivals: a row of small hint squares (no colours) or the counts
+  const mini = (m, b, w, P) => m ? `<span class="mini">${m.map(x => `<i class="${MK[x]}"></i>`).join('')}</span>` : `<span class="fbt sm">${b} right · ${w} close</span>`;
+  const legend = P => `<div class="mleg"><span>${badge(2)} right spot</span><span>${badge(1)} wrong spot</span><span>${badge(0)} not in the code</span></div>`;
   function sync(g) {
     const s = g.s, k = s.codeNo + ':' + s.round;
     if (k !== key) { key = k; slots = new Array(s.P).fill(null); }
@@ -2732,7 +2777,7 @@ window.GUI = SH => {
       <div class="cb-pts">Worth <b>${Math.max(1, s.max + 1 - s.round)}</b> pts if cracked this round</div></div>`;
     let board = '';
     if (s.mine) {
-      const rows = s.mine.map((r, i) => `<div class="cbrow ${r.b === s.P ? 'hit' : ''}"><span class="rn">${i + 1}</span><span class="pegs">${r.g.map(k => peg(k)).join('')}</span>${fb(r.b, r.w, s.P)}</div>`).join('');
+      const rows = s.mine.map((r, i) => `<div class="cbrow ${r.b === s.P ? 'hit' : ''}"><span class="rn">${i + 1}</span>${r.m ? markedPegs(r.g, r.m) : `<span class="pegs">${r.g.map(k => peg(k)).join('')}</span>`}${fb(r.b, r.w, s.P)}</div>`).join('');
       let input = '';
       if (s.phase === 'guess' && g.phase !== 'over' && g.T.done === false) {
         const cracked = s.rivals[me] && s.rivals[me].cracked;
@@ -2740,11 +2785,11 @@ window.GUI = SH => {
         else if (!cracked && g.canAct) input = `<div class="cbrow cur"><span class="rn">${s.round}</span><span class="pegs">${slots.map((k, i) => peg(k, 'slot', `data-act="cbslot" data-i="${i}"`)).join('')}</span><button class="btn small primary" data-act="cbgo" ${slots.some(x => x == null) ? 'disabled' : ''}>LOCK IN ↵</button></div>
           <div class="pal">${Array.from({ length: s.K }, (x, k) => `<button class="pb" data-act="cbcol" data-k="${k}" style="--pg:${PEG[k]}" title="${PN[k]} (key ${k + 1})"><i>${k + 1}</i></button>`).join('')}<button class="pb clr" data-act="cbback" title="Backspace">⌫</button></div>`;
       }
-      board = `<div class="vault"><div class="vlabel">Your guesses</div><div class="rows">${rows || '<div class="hint0">Pick colours below, then lock in your first guess.</div>'}${input}</div></div>`;
+      board = `<div class="vault"><div class="vlabel">Your guesses</div>${s.marks ? legend(s.P) : '<div class="mleg"><span>Hints are counts only: they don\'t say which pegs</span></div>'}<div class="rows">${rows || '<div class="hint0">Pick colours below, then lock in your first guess.</div>'}${input}</div></div>`;
     } else board = `<div class="vault"><div class="vlabel">You're watching</div><div class="hint0">Everyone sees only their own colours. Below is how close each player is.</div></div>`;
     const riv = s.rivals.filter(r => r.q !== me).map(r => {
       const gi = g.T.players[r.q], st = g.seats[gi];
-      const rows = r.rows.map(x => `<div class="rr">${x.g ? `<span class="pegs sm">${x.g.map(k => peg(k, 'sm')).join('')}</span>` : ''}${fb(x.b, x.w, s.P)}</div>`).join('');
+      const rows = r.rows.map(x => `<div class="rr">${x.g ? `<span class="pegs sm">${x.g.map(k => peg(k, 'sm')).join('')}</span>` : ''}${mini(x.m, x.b, x.w, s.P)}</div>`).join('');
       const tag = r.cracked ? `<span class="tagc ok">Cracked in ${r.cracked}</span>` : s.phase === 'guess' && st.alive ? (r.locked ? '<span class="tagc">Locked in</span>' : '<span class="tagc wait">Thinking…</span>') : '';
       return `<div class="rival ${st.alive ? '' : 'out'}" style="--pc:${seatCol(g, gi)}"><div class="rh">${avatarHTML(st.avatar, seatCol(g, gi), 28)}<b>${esc(st.name)}</b><span class="rp">${s.points[r.q]} pts</span></div>${tag}<div class="rrows">${rows || '<div class="rr none">No guesses yet</div>'}</div></div>`;
     }).join('');
@@ -2759,10 +2804,10 @@ window.GUI = SH => {
 
   const rules = `
     <h3>Goal</h3><ul><li>Everyone races to crack the <b>same hidden code</b>: ${'4'} coloured pegs (the host can pick 5, and 6 or 8 colours). Most points after all the codes wins.</li></ul>
-    <h3>Each round</h3><ul><li>Fill the slots with colours and <b>lock in</b> your guess. Everyone guesses at the same time.</li><li>When everyone has locked in, you get feedback on <b>your</b> guess:<br><b>solid</b> = right colour in the right spot · ◯ <b>ring</b> = right colour, wrong spot. Feedback doesn't say which pegs it means.</li><li>You see your rivals' feedback (how close they are) but <b>not their colours</b>.</li></ul>
+    <h3>Each round</h3><ul><li>Fill the slots with colours and <b>lock in</b> your guess. Everyone guesses at the same time.</li><li>When everyone has locked in, every peg in <b>your</b> guess gets a mark:<br><b style="color:#2ed573">green tick</b> = right colour, right spot · <b style="color:#ffb020">amber arrows</b> = that colour is in the code, but in a different spot · <b>grey cross, faded</b> = that colour isn't in the code (or not that many times).</li><li>The host can turn off <b>Show which pegs</b> for the classic, harder game: then you only get counts (for example "2 right spot, 1 wrong spot") and have to work out which pegs they mean.</li><li>You see your rivals' feedback (how close they are) but <b>not their colours</b>.</li></ul>
     <h3>Points</h3><ul><li>Crack it in round 1 for 10 points, round 2 for 9, and so on (at least 1). Several players can crack it in the same round.</li><li>After someone cracks it (or 10 rounds pass), the code is shown and the next one starts. Tie on points? Fewer total guesses wins.</li></ul>
     <h3>Controls</h3><ul><li>Click colours or press <b>1–8</b>. Click a slot to clear it, <b>Backspace</b> removes the last peg, <b>Enter</b> locks in.</li></ul>
-    <h3>Tips</h3><ul><li>Start with two colours, two of each, to find out a lot at once.</li><li>Every new guess should agree with <b>all</b> the feedback you've had so far.</li></ul>`;
+    <h3>Tips</h3><ul><li>Start with two colours, two of each, to find out a lot at once.</li><li>Keep the green pegs where they are, move the amber ones to a new spot, and drop the grey colours.</li></ul>`;
 
   return {
     title: 'Code Breaker',
@@ -2774,6 +2819,7 @@ window.GUI = SH => {
       L.row('Pegs', '', L.seg('pegs', S.pegs, [[4, '4'], [5, '5']])) +
       L.row('Colours', '', L.seg('colours', S.colours, [[6, '6'], [8, '8']])) +
       L.row('Repeated colours', 'The code can use a colour twice', L.tog('dup', S.dup)) +
+      L.row('Show which pegs', 'Each peg says if it is right. Off: counts only (classic, harder)', L.tog('marks', S.marks !== false)) +
       L.row('Spy mode', "See rivals' colours too, not just their feedback", L.tog('spy', S.spy)),
     lobbyNote: n => `${n || 2} players race on the same code · about ${'5–8'} minutes for 3 codes`,
     render,
