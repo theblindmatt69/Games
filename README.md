@@ -9,7 +9,7 @@ Online browser games you play with friends from one link:
 - **Five Card Draw**: classic draw poker for 2 to 8 players on the Hold'em table: five cards each, a betting round, one swap of up to five cards, a second betting round, showdown. CPUs, side pots and rising blinds; join with a room code, an invite link or the Open tables list.
 - **Wall Go II**: the territory duel from The Devil's Plan (square and round pieces, move then build a wall, 2–4 players). Join with a room code, an invite link or the Open rooms list; every move is graded and explained; rated games change your rating by result, play quality and territory, and your rating, the people you've played and your past games are remembered on each device. (Replaces Boxed In; boxed-in.html now forwards here.)
 - **Dead Center**: race to the middle while dropping walls in everyone's way.
-- **House Edge**: an idle casino tycoon that keeps earning while you're away (single player, saves in your browser). 17 casinos from a card table to a Multiverse Casino, sell for stars, a Star Shop of permanent perks (Pit Boss auto-buyer, Prize Wheel, Night Shift and more), Dealer's Fever and lucky chips.
+- **House Edge**: an idle casino tycoon that keeps earning while you're away (single player, saves in your browser). 17 casinos from a card table to a Multiverse Casino, sell for stars, a Star Shop of permanent perks (Pit Boss auto-buyer, Prize Wheel, Night Shift and more), Dealer's Fever and lucky chips. An Auto Dealer deals for you, and the Market tab has side games: a stock market, the Vault (bonds that pay out, even while you're away) and Moonshot (cash out before the rocket blows).
 
 <!-- CLASSICS:START -->
 ### Classic board games

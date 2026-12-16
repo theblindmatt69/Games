@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hidden{display:none!important}
 
 /* header */
-#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(11,7,16,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(11,7,16,.97);border-bottom:1px solid var(--line)}
 .back{color:var(--muted);text-decoration:none;font-size:20px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line)}
 .back:hover{color:var(--text);border-color:#4a3a60}
 .brand{font-weight:900;letter-spacing:.14em;font-size:18px}
@@ -241,6 +241,82 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
 .perk.max{opacity:.6}
 .perk.locked{opacity:.45}
 
+/* ---------- the dealt card ---------- */
+#deal .stack i.top{will-change:transform}
+#deal .stack i.top.red{color:#d42a33}
+#deal .pip2{left:auto;top:auto;right:8px;bottom:5px;rotate:180deg}
+#deal .stack i.top.ten .pip{letter-spacing:-.08em}
+/* ---------- auto dealer ---------- */
+.autobtn{display:flex;align-items:center;gap:7px;margin:2px auto 8px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:700;font-size:12.5px}
+.autobtn .dot{width:8px;height:8px;border-radius:50%;background:#6d6c7a}
+.autobtn.on{border-color:rgba(47,209,122,.55);color:#bdf5d6}
+.autobtn.on .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+.autobtn b{color:var(--text)}
+.pop.auto{font-size:12px;opacity:.8;color:#ffe7a8}
+.warnp{color:#ffe7a8!important;font-size:13.5px}
+/* ---------- market ---------- */
+.pos{color:var(--green)}
+.neg{color:var(--red)}
+b.pos,b.neg,span.pos,span.neg{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:13px}
+.fine{color:var(--dim,#6d6c7a);font-size:12px;line-height:1.5;margin:10px 2px}
+.card h3{margin:0 0 8px;font-size:15px}
+#p-market .card{margin-bottom:10px}
+.ticker b.pos,.ticker b.neg{font-style:normal}
+.stocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:10px}
+.stk{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"t n n" "g g g" "p c c" "h h h";gap:2px 8px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.stk.on{border-color:#5f4a20;background:linear-gradient(180deg,rgba(255,204,77,.08),transparent),var(--panel)}
+.tk{grid-area:t;display:inline-block;padding:2px 7px;border-radius:7px;font-weight:900;font-size:11.5px;letter-spacing:.06em;color:#0b0b0f;background:var(--c)}
+.stk .sn{grid-area:n;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stk .spark{grid-area:g;width:100%;height:30px;margin:4px 0}
+.stk .sp{grid-area:p;font-weight:900;font-variant-numeric:tabular-nums}
+.stk .sc{grid-area:c;text-align:right;font-size:12.5px;font-weight:800}
+.stk .sh{grid-area:h;font-size:11.5px;color:var(--gold);min-height:0}
+.sdet .shead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sdet .divtag{margin-left:8px;font-size:11px;color:var(--green);border:1px solid rgba(47,209,122,.4);border-radius:99px;padding:1px 7px}
+.sbig{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+.chart{width:100%;height:170px;display:block;margin:10px 0 4px;background:rgba(255,255,255,.02);border-radius:12px}
+.schg{font-size:12.5px;color:var(--muted)}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.sgrid div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.sgrid small{display:block;color:var(--muted);font-size:11.5px}
+.sgrid b{font-variant-numeric:tabular-nums;font-size:15px}
+.trade{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.row3{display:flex;gap:6px}
+.mnews #mdN div{font-size:13px;padding:6px 0;border-top:1px solid var(--line);color:var(--muted)}
+.mnews #mdN div:first-child{border-top:0}
+.bonds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.bond{display:flex;flex-direction:column;gap:3px;align-items:center;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:center}
+.bond small{color:var(--muted);font-size:12px}
+.bret{font-size:22px;font-weight:900;color:var(--green)}
+.bond .btn{margin-top:6px;width:100%;font-variant-numeric:tabular-nums}
+.bline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.bline:first-child{border-top:0}
+.bline>div{flex:1}
+.bbar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}
+.bbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:inherit}
+.bline.ready{color:var(--text)}
+.shotwrap{position:relative}
+#shotCv{width:100%;height:260px;display:block;background:radial-gradient(500px 200px at 50% 100%,rgba(47,209,122,.06),transparent),rgba(255,255,255,.02);border-radius:14px}
+.shotm{position:absolute;left:0;right:0;top:18px;text-align:center;font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.shotmsg{position:absolute;left:0;right:0;top:74px;text-align:center;color:var(--muted);font-size:13px;pointer-events:none}
+.hist{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;min-height:22px}
+.hist span{font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.btn.big2{min-width:220px;padding:12px 18px;font-size:16px;font-variant-numeric:tabular-nums}
+.btn.big2.cash{background:linear-gradient(180deg,#4be08f,#21a85d);border-color:#1b8a4c;color:#04210f}
+@media(max-width:820px){
+  .autobtn{grid-column:1/-1;margin:8px 0 0;justify-self:start}
+  .bonds{grid-template-columns:1fr}
+  .stocks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #shotCv{height:210px}
+  .shotm{font-size:36px}
+  .shotmsg{top:62px}
+  #mNote{display:none}
+}
+/* the shared button hover above turned gold buttons dark while the mouse was on them */
+.btn.gold:hover{background:linear-gradient(180deg,#ffd76a,var(--gold2));border-color:#b87708}
+.btn.big2.cash:hover{background:linear-gradient(180deg,#5ae89a,#21a85d)}
+
 </style>
 </head>
 <body>
@@ -257,10 +333,11 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
     <div class="chips"><span class="chipico" aria-hidden="true"></span><span id="chips">0</span></div>
     <div class="cps"><span id="cps">0</span> chips per second <span id="frenzy" class="frz hidden"></span><span id="fever" class="frz fev hidden"></span></div>
     <button id="deal" data-act="deal" aria-label="Deal a hand">
-      <span class="stack"><i></i><i></i><i class="top"><span class="pip">A</span><span class="suit">♠</span></i></span>
+      <span class="stack"><i></i><i></i><i class="top" id="dTop"><span class="pip" id="dPip">A</span><span class="suit" id="dSuit">&#9824;&#xFE0E;</span><span class="pip pip2" id="dPip2">A</span></i></span>
       <span class="dlabel">DEAL A HAND</span>
       <span class="dval" id="dval">+1</span>
     </button>
+    <button id="autoBtn" class="autobtn hidden" data-act="autodeal"></button>
     <div class="perks"><span id="stars" title="Stars from selling your casino"><svg viewBox="0 0 24 24" class="ic-s" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#f2c14e"/></svg>0</span><span id="trophies" title="Trophies"><svg viewBox="0 0 24 24" class="ic-s" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#f2c14e"/><path d="M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10" fill="none" stroke="#f2c14e" stroke-width="1.6"/><path d="M10.5 13h3v3.5h-3z" fill="#d49a1c"/><rect x="7.5" y="16.5" width="9" height="3.5" rx="1" fill="#f2c14e"/></svg>0</span></div>
     <button id="wheelBtn" class="wheelbtn hidden" data-act="wheel"></button>
     <div class="ticker"><span id="ticker"></span></div>
@@ -269,6 +346,7 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
     <nav class="tabs" id="tabs">
       <button data-act="tab" data-tab="tables" class="on">Tables</button>
       <button data-act="tab" data-tab="upgrades">↑ Upgrades <b id="upCount" class="hidden"></b></button>
+      <button data-act="tab" data-tab="market"><svg viewBox="0 0 24 24" class="ic-s" aria-hidden="true"><path d="M3 18l5-6 4 3 7-9" fill="none" stroke="#2fd17a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h4v4" fill="none" stroke="#2fd17a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Market <b id="mktBadge" class="hidden"></b></button>
       <button data-act="tab" data-tab="sell" id="tabSell"><svg viewBox="0 0 24 24" class="ic-s" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#f2c14e"/></svg>Sell</button>
       <button data-act="tab" data-tab="trophies"><svg viewBox="0 0 24 24" class="ic-s" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#f2c14e"/><path d="M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10" fill="none" stroke="#f2c14e" stroke-width="1.6"/><path d="M10.5 13h3v3.5h-3z" fill="#d49a1c"/><rect x="7.5" y="16.5" width="9" height="3.5" rx="1" fill="#f2c14e"/></svg>Trophies</button>
       <button data-act="tab" data-tab="stats">Stats</button>
@@ -282,6 +360,10 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
       <div class="buybar"><span id="upNote">Upgrades show up as your casino grows.</span><button class="btn small" data-act="buyall" id="buyAll">Buy all I can afford</button></div>
       <div id="ups"></div>
       <div class="done-ups" id="doneUps"></div>
+    </div>
+    <div class="pane hidden" id="p-market">
+      <div class="buybar"><div class="seg" id="mseg"></div><span id="mNote"></span></div>
+      <div id="mkt"></div>
     </div>
     <div class="pane hidden" id="p-sell"><div id="sell"></div><div id="starShop"></div></div>
     <div class="pane hidden" id="p-trophies"><div id="achs"></div></div>
@@ -333,7 +415,7 @@ const Idle = (() => {
     ['night', 'Night Shift', ['Earn while away for up to 24 hours', 'Earn while away for up to 48 hours'], [25, 2500]],
     ['charm', 'Lucky Stars', ['Lucky chips show up 25% more often'], [30, 1500, 80000], null, 3],
     ['spin', 'Faster Wheel', ['The wheel is ready every 20 minutes', 'The wheel is ready every 12 minutes'], [80, 6000], 'wheel'],
-    ['keep', 'Old Habits', ['Keep your Dealing and Luck upgrades when you sell'], [60]],
+    ['keep', 'Old Habits', ['Keep your Dealing, Luck and Auto Dealer upgrades when you sell'], [60]],
     ['boss', 'Pit Boss', ['A pit boss buys the best-value tables for you while the game is open'], [120]],
     ['clerk', 'Floor Manager', ['Also buys upgrades for you as soon as you can afford them'], [400], 'boss'],
     ['honor', 'Hall of Fame', ['Each trophy adds 2% instead of 1%'], [700]],
@@ -391,6 +473,9 @@ const Idle = (() => {
   CLICK.forEach(([n, c, how, v], k) => UPG.push({ id: `clk${k}`, kind: 'click', cost: c, how, v, n, d: how === 'x' ? 'Dealing a hand earns twice as much' : 'Each deal also earns 1% of your chips per second' }));
   const LUCK = [['Lucky Charm', 7.7e4, 'often', 'Lucky chips show up 30% more often'], ['Horseshoe', 7.7e6, 'long', 'Hot Streaks last twice as long'], ['Four-Leaf Clover', 7.7e8, 'stay', 'Lucky chips stay on screen twice as long'], ['Rabbit Foot', 7.7e10, 'often', 'Lucky chips show up 30% more often'], ['Shooting Star', 7.7e12, 'big', 'Jackpots pay twice as much'], ['Hot Hands', 7.7e15, 'fever', "Dealer's Fever lasts twice as long"], ['Wishbone', 7.7e18, 'often', 'Lucky chips show up 30% more often'], ['Lucky Seven', 7.7e22, 'big', 'Jackpots pay twice as much']];
   LUCK.forEach(([n, c, how, d], k) => UPG.push({ id: `luck${k}`, kind: 'luck', cost: c, how, n, d }));
+  // the Auto Dealer: each one deals a hand a second for you while the game is open
+  const AUTO = [['Card Shuffler', 500], ['Robo Dealer', 5e4], ['Dealer Drone', 5e6], ['Android Croupier', 5e9], ['Dealer Swarm', 5e13], ['Hive Mind Dealers', 5e19]];
+  AUTO.forEach(([n, c], k) => UPG.push({ id: `auto${k}`, kind: 'auto', cost: c, v: 1, n, d: k ? 'Your auto dealer deals 1 more hand a second' : 'An auto dealer deals 1 hand a second for you' }));
   UPG.sort((a, b) => a.cost - b.cost);
   const UPG_BY = Object.fromEntries(UPG.map(u => [u.id, u]));
 
@@ -407,6 +492,11 @@ const Idle = (() => {
   for (const [v, n] of [[1, 'Spin to Win'], [25, 'Wheel Regular'], [100, 'Dizzy']]) ACH.push({ id: `spin_${v}`, n, d: `Spin the Prize Wheel ${v} time${v > 1 ? 's' : ''}`, t: S => S.spins >= v });
   for (const [v, n] of [[1, 'Window Shopping'], [10, 'Star Spender'], [25, 'Fully Staffed']]) ACH.push({ id: `perk_${v}`, n, d: `Buy ${v} Star Shop perk${v > 1 ? 's' : ''}`, t: S => perkCount(S) >= v });
   for (const [v, n] of [[50, 'Fever Pitch'], [500, 'Feverish']]) ACH.push({ id: `fev_${v}`, n, d: `Deal ${v} hands during Dealer's Fever`, t: S => S.feverDeals >= v });
+  for (const [v, n] of [[1000, 'Robot Hands'], [1e5, 'Robot Army']]) ACH.push({ id: `auto_${v}`, n, d: `Let the auto dealer deal ${v.toLocaleString('en')} hands`, t: S => S.autoDeals >= v });
+  for (const [v, n] of [[1, 'Day Trader'], [100, 'Wolf of the Strip']]) ACH.push({ id: `trade_${v}`, n, d: `Make ${v} stock trade${v > 1 ? 's' : ''}`, t: S => S.trades >= v });
+  ACH.push({ id: 'trade_win', n: 'Buy Low, Sell High', d: 'Sell shares for at least 50% more than you paid', t: S => S.bestTrade >= 1.5 });
+  for (const [v, n] of [[1, 'Bondholder'], [25, 'Vault Keeper']]) ACH.push({ id: `bond_${v}`, n, d: `Cash in ${v} bond${v > 1 ? 's' : ''} from the Vault`, t: S => S.bondsDone >= v });
+  for (const [v, n] of [[2, 'Liftoff'], [10, 'To the Moon'], [50, 'Escape Velocity']]) ACH.push({ id: `shot_${v}`, n, d: `Cash out a Moonshot at ×${v} or more`, t: S => S.bestShot >= v });
   ACH.push({ id: 'all_17', n: 'Own the Universe', d: 'Own at least one of every casino', t: S => S.owned.every(n => n > 0) });
   const ACH_BONUS = 0.01;                  // each achievement adds 1% (2% with Hall of Fame)
   function perkCount(S) { let k = 0; for (const id in S.perks) k += S.perks[id]; return k; }
@@ -418,6 +508,8 @@ const Idle = (() => {
       owned: GENS.map(() => 0), upg: [], ach: [], frenzyUntil: 0, last: Date.now(), started: Date.now(), runStarted: Date.now(),
       best: 0, playSec: 0, buy: '1', sound: true, music: false, seen: 0,
       spent: 0, dust: 0, perks: {}, spins: 0, wheelAt: 0, feverUntil: 0, feverDeals: 0, autoT: true, autoU: true,
+      autoOn: true, autoDeals: 0, trades: 0, bestTrade: 0, tradeProfit: 0, bondsDone: 0, bestShot: 0, shots: 0,
+      mkt: freshMkt(), bonds: [],
     }, keep || {});
   }
   function load(o) {
@@ -433,6 +525,9 @@ const Idle = (() => {
     for (const x of SHOP) { const lv = Math.floor(+pk[x.id] || 0); if (lv > 0) S.perks[x.id] = Math.min(lv, x.max); }
     // saves from before the new star formula: stars earned then are kept, and the new formula tops them up when you next sell
     if (S.spent > S.stars) S.spent = S.stars;
+    S.mkt = normMkt(o.mkt);
+    S.bonds = (Array.isArray(o.bonds) ? o.bonds : []).filter(b => b && isFinite(b.amt) && isFinite(b.pay) && isFinite(b.at) && b.amt > 0).slice(0, BOND_SLOTS)
+      .map(b => ({ amt: +b.amt, pay: +b.pay, at: +b.at, k: Math.max(0, Math.min(BONDS.length - 1, b.k | 0)) }));
     return S;
   }
 
@@ -457,18 +552,30 @@ const Idle = (() => {
     return MS_FROM + (Math.floor((n - MS_FROM) / MS_STEP) + 1) * MS_STEP;
   }
   const perk = (S, id) => S.perks[id] || 0;
-  function globalMult(S) {
-    let m = 1 + S.stars * STAR_BONUS;
-    m *= 1 + S.ach.length * ACH_BONUS * (perk(S, 'honor') ? 2 : 1);
-    m *= Math.pow(2, perk(S, 'limit'));
-    for (const id of S.upg) { const u = UPG_BY[id]; if (u.kind === 'all') m *= u.mult; }
-    return m;
+  // Everything the upgrades, trophies, stars and perks add up to, worked out once and kept until one of
+  // them changes. Walking the whole upgrade list on every call is what made late games lag: the pit boss
+  // alone did it thousands of times a second.
+  function mc(S) {
+    const key = S.upg.length + '|' + S.ach.length + '|' + S.stars + '|' + perk(S, 'limit') + '|' + perk(S, 'honor') + '|' + perk(S, 'hands');
+    const c = S._mc;
+    if (c && c.key === key && c.upg === S.upg) return c;
+    let gm = (1 + S.stars * STAR_BONUS) * (1 + S.ach.length * ACH_BONUS * (perk(S, 'honor') ? 2 : 1)) * Math.pow(2, perk(S, 'limit'));
+    const gu = GENS.map(() => 1), luck = {};
+    let x = 1, pct = 0.02 * perk(S, 'hands'), auto = 0;
+    for (const id of S.upg) {
+      const u = UPG_BY[id];
+      if (u.kind === 'all') gm *= u.mult;
+      else if (u.kind === 'gen') gu[u.gen] *= u.mult;
+      else if (u.kind === 'click') { if (u.how === 'x') x *= u.v; else pct += u.v; }
+      else if (u.kind === 'luck') luck[u.how] = (luck[u.how] || 0) + 1;
+      else if (u.kind === 'auto') auto += u.v;
+    }
+    const n = { key, upg: S.upg, gm, gu, x, pct, luck, auto };
+    Object.defineProperty(S, '_mc', { value: n, writable: true, configurable: true, enumerable: false });
+    return n;
   }
-  function genMult(S, i) {
-    let m = Math.pow(2, milestones(S.owned[i]));
-    for (const id of S.upg) { const u = UPG_BY[id]; if (u.kind === 'gen' && u.gen === i) m *= u.mult; }
-    return m;
-  }
+  function globalMult(S) { return mc(S).gm; }
+  function genMult(S, i) { return Math.pow(2, milestones(S.owned[i])) * mc(S).gu[i]; }
   const frenzy = (S, now) => (S.frenzyUntil > (now || Date.now()) ? 7 : 1);
   const FEVER = 77;
   const fever = (S, now) => (S.feverUntil > (now || Date.now()) ? FEVER : 1);
@@ -477,15 +584,10 @@ const Idle = (() => {
   function cps(S, now) { return baseCps(S) * frenzy(S, now); }
   // a deal: a few chips (times your bonuses) plus a share of your income. Income already has every bonus in it,
   // so the share isn't multiplied again (it used to be, which made one deal worth minutes of income late on)
-  function clickPct(S) {
-    let pct = 0.02 * perk(S, 'hands');
-    for (const id of S.upg) { const u = UPG_BY[id]; if (u.kind === 'click' && u.how === 'pct') pct += u.v; }
-    return pct;
-  }
+  function clickPct(S) { return mc(S).pct; }
   function clickValue(S, now) {
-    let x = 1;
-    for (const id of S.upg) { const u = UPG_BY[id]; if (u.kind === 'click' && u.how === 'x') x *= u.v; }
-    return (x * globalMult(S) + clickPct(S) * baseCps(S)) * frenzy(S, now) * fever(S, now);
+    const c = mc(S);
+    return (c.x * c.gm + c.pct * baseCps(S)) * frenzy(S, now) * fever(S, now);
   }
   // prices: each one costs 15% more than the last, and past BULK owned the rise slows to GROW2 (bulk pricing),
   // so the big casinos keep growing late in the game
@@ -539,13 +641,22 @@ const Idle = (() => {
     return true;
   }
   function deal(S, now) { const v = clickValue(S, now); earn(S, v); S.clicks++; if (fever(S, now) > 1) S.feverDeals++; return v; }
+  // the auto dealer: hands a second, and dealing n of them at once (they don't count as dealt by hand)
+  const autoRate = S => mc(S).auto;
+  function autoDeal(S, n, now) {
+    if (n <= 0) return 0;
+    const v = clickValue(S, now) * n;
+    earn(S, v); S.autoDeals += n;
+    if (fever(S, now) > 1) S.feverDeals += n;
+    return v;
+  }
   function tick(S, dt, now) {
     const c = cps(S, now);
     earn(S, c * dt);
     S.playSec += dt;
     if (c > S.best) S.best = c;
   }
-  function luckCount(S, how) { return S.upg.filter(id => UPG_BY[id].kind === 'luck' && UPG_BY[id].how === how).length; }
+  function luckCount(S, how) { return mc(S).luck[how] || 0; }
   // seconds until the next lucky chip, and how long it stays
   function luckyGap(S) { return (70 + Math.random() * 110) / Math.pow(1.3, luckCount(S, 'often')) / Math.pow(1.25, perk(S, 'charm')); }
   function luckyStay(S) { return 11 * Math.pow(2, luckCount(S, 'stay')); }
@@ -656,6 +767,139 @@ const Idle = (() => {
     return bought;
   }
 
+  /* ------------------------------- stock market ------------------------------- */
+  // Five made-up stocks. Each wanders around a fair price that slowly swings up and down (a market cycle),
+  // with now and then a news jump. Prices pull back toward fair, so buying after a crash usually pays.
+  // [ticker, name, start price, wobble per tick, cycle length in ticks, cycle size, dividend per tick, color]
+  const STOCKS = [
+    ['DICE', 'Lucky Dice Co.', 40, 0.006, 900, 0.12, 0.00006, '#36d36a'],
+    ['NEON', 'Neon Signs Inc.', 85, 0.01, 700, 0.2, 0.00003, '#ff3d81'],
+    ['WHAL', 'Whale Air', 150, 0.015, 1100, 0.3, 0, '#5fd4e0'],
+    ['MOON', 'Moon Mining', 22, 0.025, 500, 0.45, 0, '#e9e4cf'],
+    ['CHIP', 'ChipCoin', 3, 0.05, 400, 0.7, 0, '#f2c14e'],
+  ].map(([id, n, base, vol, per, amp, div, c], i) => ({ id, n, base, vol, per, amp, div, c, i, ph: i * 1.7 }));
+  const MKT_STEP = 3000, MKT_HIST = 120, MKT_PULL = 0.01;
+  const NEWS_UP = { DICE: ['Lucky Dice Co. rolls out loaded... we mean "improved" dice', 'Lucky Dice Co. wins the World Dice Championship'], NEON: ['Neon Signs Inc. lights up the whole Strip', 'Neon Signs Inc. invents a sign you can see from space'], WHAL: ['Whale Air adds a casino to every flight', 'Whale Air lands its biggest whale yet'], MOON: ['Moon Mining strikes cheese', 'Moon Mining finds a crater full of lost chips'], CHIP: ['A celebrity tweets about ChipCoin', 'ChipCoin "to the moon," says a guy in a hoodie'] };
+  const NEWS_DN = { DICE: ['Lucky Dice Co. recalls 2 million unlucky dice', 'Lucky Dice Co. CEO rolls snake eyes at the shareholder meeting'], NEON: ['Neon Signs Inc. blows a fuse on the whole Strip', 'Neon Signs Inc. misspells "Casino" on its biggest sign'], WHAL: ['Whale Air flight lost over the Bermuda Triangle (found later at a buffet)', 'Whale Air whales switch to a rival airline'], MOON: ['Moon Mining rover gets stuck in a crater', 'Moon Mining finds out the cheese was rocks'], CHIP: ['ChipCoin founder forgets the password', 'ChipCoin "was a joke all along," says the guy in the hoodie'] };
+  function freshMkt() {
+    return { n: 0, at: 0, p: STOCKS.map(s => s.base), h: STOCKS.map(s => [s.base]), sh: STOCKS.map(() => 0), bs: STOCKS.map(() => 0), news: [] };
+  }
+  function normMkt(o) {
+    const m = freshMkt();
+    if (!o || typeof o !== 'object') return m;
+    const num = (x, d) => (isFinite(+x) && +x >= 0 ? +x : d);
+    m.n = num(o.n, 0); m.at = num(o.at, 0);
+    STOCKS.forEach((s, i) => {
+      m.p[i] = Math.max(0.01, num((o.p || [])[i], s.base));
+      const h = Array.isArray((o.h || [])[i]) ? o.h[i].filter(x => isFinite(+x) && +x > 0).map(Number).slice(-MKT_HIST) : [];
+      m.h[i] = h.length ? h : [m.p[i]];
+      m.sh[i] = num((o.sh || [])[i], 0); m.bs[i] = num((o.bs || [])[i], 0);
+    });
+    m.news = Array.isArray(o.news) ? o.news.filter(x => x && typeof x.txt === 'string').slice(-6) : [];
+    return m;
+  }
+  const gauss = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+  const fairPrice = (s, n) => s.base * Math.exp(s.amp * Math.sin(2 * Math.PI * n / s.per + s.ph));
+  // one market tick: returns any news
+  function mktStep(S, quiet) {
+    const m = S.mkt, news = [];
+    m.n++;
+    for (const s of STOCKS) {
+      let lp = Math.log(m.p[s.i]);
+      lp += MKT_PULL * (Math.log(fairPrice(s, m.n)) - lp) + s.vol * gauss();
+      if (Math.random() < 0.004) {
+        const up = Math.random() < 0.5, size = (0.06 + Math.random() * 0.2) * (0.6 + s.vol * 20);
+        lp += up ? Math.log(1 + size) : Math.log(1 - Math.min(0.6, size));
+        if (!quiet) { const l = (up ? NEWS_UP : NEWS_DN)[s.id]; news.push({ txt: l[Math.floor(Math.random() * l.length)], s: s.id, up, pct: Math.round(size * 100) }); }
+      }
+      m.p[s.i] = Math.max(0.01, Math.exp(lp));
+      m.h[s.i].push(m.p[s.i]); if (m.h[s.i].length > MKT_HIST) m.h[s.i].shift();
+      // dividends: the steady stocks pay you a little for holding them
+      if (s.div && m.sh[s.i] > 0) { const d = m.sh[s.i] * m.p[s.i] * s.div; earn(S, d); S.tradeProfit += d; }
+    }
+    if (news.length) { m.news.push(...news.map(x => ({ txt: x.txt, s: x.s, up: x.up }))); m.news = m.news.slice(-6); }
+    return news;
+  }
+  // catch the market up to now (time away included, up to the away limit)
+  function mktTick(S, now) {
+    const m = S.mkt;
+    now = now || Date.now();
+    if (!m.at) { m.at = now; return []; }
+    let steps = Math.floor((now - m.at) / MKT_STEP);
+    if (steps <= 0) return [];
+    const max = Math.ceil(offlineCap(S) * 1000 / MKT_STEP);
+    if (steps > max) { m.at = now - max * MKT_STEP; steps = max; }
+    let news = [];
+    for (let k = 0; k < steps; k++) { const nw = mktStep(S, steps - k > 3); if (nw.length) news = news.concat(nw); }
+    m.at += steps * MKT_STEP;
+    return news;
+  }
+  const holding = (S, i) => S.mkt.sh[i] * S.mkt.p[i];
+  const holdingsValue = S => STOCKS.reduce((t, s) => t + holding(S, s.i), 0);
+  function buyStock(S, i, chips) {
+    chips = Math.min(chips, S.chips);
+    if (!(chips > 0) || !STOCKS[i]) return false;
+    S.chips -= chips; S.mkt.sh[i] += chips / S.mkt.p[i]; S.mkt.bs[i] += chips; S.trades++;
+    return true;
+  }
+  // sell part of a holding: profit counts as chips earned, a loss just costs you
+  function sellStock(S, i, frac) {
+    const m = S.mkt;
+    if (!STOCKS[i] || !(m.sh[i] > 0)) return null;
+    frac = Math.min(1, Math.max(0, frac));
+    const sh = frac >= 1 ? m.sh[i] : m.sh[i] * frac, basis = frac >= 1 ? m.bs[i] : m.bs[i] * frac, got = sh * m.p[i], profit = got - basis;
+    m.sh[i] -= sh; m.bs[i] -= basis;
+    if (m.sh[i] < 1e-12 * sh) { m.sh[i] = 0; m.bs[i] = 0; }
+    S.chips += got;
+    if (profit > 0) { S.earnedRun += profit; S.earnedAll += profit; }
+    S.tradeProfit += profit; S.trades++;
+    if (basis > 0) S.bestTrade = Math.max(S.bestTrade, got / basis);
+    return { got, profit };
+  }
+
+  /* ----------------------------------- vault ----------------------------------- */
+  // lock chips away for a while and get back more: [name, minutes, return]
+  const BONDS = [['Quick Note', 10, 0.1], ['House Bond', 60, 0.5], ['Night Vault', 480, 3]].map(([n, min, r], k) => ({ n, min, r, k }));
+  const BOND_SLOTS = 3;
+  function buyBond(S, k, chips, now) {
+    const b = BONDS[k];
+    chips = Math.min(chips, S.chips);
+    if (!b || !(chips > 0) || S.bonds.length >= BOND_SLOTS) return false;
+    S.chips -= chips;
+    S.bonds.push({ k, amt: chips, pay: chips * (1 + b.r), at: (now || Date.now()) + b.min * 60000 });
+    return true;
+  }
+  function cashBond(S, j, now) {
+    const b = S.bonds[j];
+    if (!b || (now || Date.now()) < b.at) return 0;
+    S.bonds.splice(j, 1);
+    S.chips += b.pay; S.earnedRun += b.pay - b.amt; S.earnedAll += b.pay - b.amt; S.bondsDone++;
+    return b.pay;
+  }
+
+  /* ---------------------------------- moonshot ---------------------------------- */
+  // the multiplier climbs from ×1 and the rocket blows up at a random point: cash out before it does.
+  // The chance of reaching ×m is 0.97/m, so the house keeps 3% (it's a casino, after all)
+  const SHOT_RATE = 0.09;
+  const shotMult = sec => Math.exp(SHOT_RATE * Math.max(0, sec));
+  const shotTime = m => Math.log(m) / SHOT_RATE;
+  function crashPoint() { const u = Math.random(); return Math.max(1, Math.floor(97 / (1 - u)) / 100); }
+  function shotStart(S, bet) {
+    bet = Math.min(bet, S.chips);
+    if (!(bet > 0)) return null;
+    S.chips -= bet; S.shots++;
+    return { bet, crash: crashPoint() };
+  }
+  function shotCash(S, shot, m) {
+    if (!shot || shot.done) return 0;
+    shot.done = true;
+    if (m > shot.crash) return 0;
+    const win = shot.bet * m;
+    S.chips += win; S.earnedRun += win - shot.bet; S.earnedAll += win - shot.bet;
+    S.bestShot = Math.max(S.bestShot, m);
+    return win;
+  }
+
   /* --------------------------------- prestige --------------------------------- */
   // stars you've earned by selling, from everything you've ever made: the cube root of it, so every
   // ×1000 in lifetime chips gives ×10 stars. 1B → 10, 1T → 100, 1Qa → 1,000, 1Sx → 100,000
@@ -667,8 +911,11 @@ const Idle = (() => {
     const add = pendingStars(S);
     if (add < 1) return 0;
     const keep = { stars: S.stars + add, earnedAll: S.earnedAll, clicks: S.clicks, lucky: S.lucky, prestiges: S.prestiges + 1, ach: S.ach.slice(), started: S.started, best: S.best, playSec: S.playSec, buy: S.buy, sound: S.sound, music: S.music, seen: S.seen,
-      spent: S.spent, dust: S.dust, perks: Object.assign({}, S.perks), spins: S.spins, wheelAt: S.wheelAt, feverDeals: S.feverDeals, autoT: S.autoT, autoU: S.autoU };
-    const kept = perk(S, 'keep') ? S.upg.filter(id => UPG_BY[id].kind === 'click' || UPG_BY[id].kind === 'luck') : [];
+      spent: S.spent, dust: S.dust, perks: Object.assign({}, S.perks), spins: S.spins, wheelAt: S.wheelAt, feverDeals: S.feverDeals, autoT: S.autoT, autoU: S.autoU,
+      autoOn: S.autoOn, autoDeals: S.autoDeals, trades: S.trades, bestTrade: S.bestTrade, tradeProfit: S.tradeProfit, bondsDone: S.bondsDone, bestShot: S.bestShot, shots: S.shots,
+      // the market keeps trading, but your shares and bonds are sold off with the casino
+      mkt: Object.assign(S.mkt, { sh: S.mkt.sh.map(() => 0), bs: S.mkt.bs.map(() => 0) }) };
+    const kept = perk(S, 'keep') ? S.upg.filter(id => ['click', 'luck', 'auto'].includes(UPG_BY[id].kind)) : [];
     Object.assign(S, fresh(keep));
     S.upg = kept;
     S.chips = 15 * (1 + S.stars * STAR_BONUS);     // a small bankroll so a new run starts moving right away
@@ -696,6 +943,7 @@ const Idle = (() => {
   }
 
   return { GENS, UPG, UPG_BY, ACH, MILESTONES, OFFLINE_CAP, STAR_BONUS, ACH_BONUS, SHOP, SHOP_BY, WHEEL, FEVER, fresh, load, has, perk, perkCount, milestones, nextMilestone, globalMult, genMult, genRate, baseCps, cps, clickPct, clickValue, unitCost, costN, maxN, buyCount, buyGen, upgVisible, buyUpg, deal, tick, luckyGap, luckyStay, catchLucky, offline, offlineCap, newAch,
+    autoRate, autoDeal, STOCKS, MKT_STEP, BONDS, BOND_SLOTS, mktTick, mktStep, holding, holdingsValue, buyStock, sellStock, buyBond, cashBond, shotMult, shotTime, crashPoint, shotStart, shotCash, fairPrice,
     starsLeft, shopCost, shopState, buyShop, applyHead, wheelCooldown, wheelReady, spinWheel, newestGen, bestTable, autoBuy, starsFor, pendingStars, sell, fmt, fmtTime, earn, frenzy, fever };
 })();
 if (typeof module !== 'undefined') module.exports = Idle;
@@ -705,11 +953,11 @@ if (typeof module !== 'undefined') module.exports = Idle;
 <script>
 /* Version tag: when this copy was built, in your own time zone, shown on the home screen
    and in the menu, so you can tell whether the newest push has reached you yet.
-   build.py stamps 202612161907 (UTC, YYYYMMDDHHMM) and house-edge-version.json (the version file that
+   build.py stamps 202612162042 (UTC, YYYYMMDDHHMM) and house-edge-version.json (the version file that
    sits next to the page on the site). Every couple of minutes it checks that file and
    offers a reload when a newer version is live. */
 const BuildVer = (() => {
-  const B = '202612161907', FILE = 'house-edge-version.json';
+  const B = '202612162042', FILE = 'house-edge-version.json';
   const parse = b => { const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(String(b || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : null; };
   const fmt = d => d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const mine = parse(B);
@@ -788,6 +1036,14 @@ window.BuildVer = BuildVer;
     };
   })();
 
+  /* --------------------- only touch the page when something changed --------------------- */
+  // Rewriting the same text or SVG ten times a second makes the browser redo layout and paint for
+  // nothing, which adds up on phones. These remember what's there and skip the write if it's the same.
+  const setT = (el, v) => { if (el && el._t !== v) { el._t = v; el.textContent = v; } };
+  const setH = (el, v) => { if (el && el._h !== v) { el._h = v; el.innerHTML = v; } };
+  const setA = (el, k, v) => { if (el && el['_a' + k] !== v) { el['_a' + k] = v; el.setAttribute(k, v); } };
+  const setD = (el, v) => { if (el && el.disabled !== v) el.disabled = v; };
+
   /* --------------------------------- toasts --------------------------------- */
   function toast(html, cls, ms) {
     const t = document.createElement('div');
@@ -796,9 +1052,13 @@ window.BuildVer = BuildVer;
     while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
     setTimeout(() => { t.classList.add('bye'); setTimeout(() => t.remove(), 450); }, ms || 3200);
   }
-  function pop(x, y, text) {
+  let pops = [];
+  function pop(x, y, text, cls) {
+    pops = pops.filter(q => q.isConnected);
+    while (pops.length >= 10) pops.shift().remove();   // fast clicking (or the auto dealer) can't pile them up
     const p = document.createElement('div');
-    p.className = 'pop'; p.textContent = text;
+    p.className = 'pop' + (cls ? ' ' + cls : ''); p.textContent = text;
+    pops.push(p);
     p.style.left = x + 'px'; p.style.top = (y - 20) + 'px';
     document.body.appendChild(p);
     setTimeout(() => p.remove(), 950);
@@ -849,20 +1109,21 @@ window.BuildVer = BuildVer;
         r.el.querySelector('.nm').textContent = mys ? '???' : g.n;
       }
       r.el.classList.toggle('can', can);
-      r.own.textContent = own;
-      r.own.style.visibility = own ? '' : 'hidden';
+      setT(r.own, String(own));
+      if (r.ownV !== !!own) { r.ownV = !!own; r.own.style.visibility = own ? '' : 'hidden'; }
       const each = g.p * I.genMult(S, i) * gm * fz, all = each * own;
-      if (r.mystery) r.rt.textContent = 'Keep growing to find out';
-      else r.rt.innerHTML = own ? `Makes <b>${fmt(all)}/s</b>${total > 0 ? ` · ${Math.round(100 * all / total)}% of your income` : ''}` : `Each one makes <b>${fmt(each)}/s</b>`;
+      if (r.mystery) setT(r.rt, 'Keep growing to find out');
+      else setH(r.rt, own ? `Makes <b>${fmt(all)}/s</b>${total > 0 ? ` · ${Math.round(100 * all / total)}% of your income` : ''}` : `Each one makes <b>${fmt(each)}/s</b>`);
       const nm = I.nextMilestone(own), prev = own < 25 ? 0 : own < 50 ? 25 : own <= 300 ? Math.floor(own / 50) * 50 : 300 + Math.floor((own - 300) / 25) * 25;
-      r.bar.style.width = Math.min(100, 100 * (own - prev) / Math.max(1, nm - prev)).toFixed(1) + '%';
-      r.ms.textContent = `${nm - own} more to double it (at ${nm})`;
-      r.small.textContent = `Buy ×${n}`;
-      r.cost.textContent = fmt(cost);
+      const w = Math.min(100, 100 * (own - prev) / Math.max(1, nm - prev)).toFixed(1) + '%';
+      if (r.w !== w) { r.w = w; r.bar.style.width = w; }
+      setT(r.ms, `${nm - own} more to double it (at ${nm})`);
+      setT(r.small, `Buy ×${n}`);
+      setT(r.cost, fmt(cost));
       // what buying adds to your income (milestones included)
-      if (!r.mystery) { const before = I.genRate(S, i, gm); S.owned[i] += n; const after = I.genRate(S, i, gm); S.owned[i] -= n; r.gain.textContent = '+' + fmt((after - before) * fz) + '/s'; }
-      else r.gain.textContent = '';
-      r.buy.disabled = !can;
+      if (!r.mystery) { const before = I.genRate(S, i, gm); S.owned[i] += n; const after = I.genRate(S, i, gm); S.owned[i] -= n; setT(r.gain, '+' + fmt((after - before) * fz) + '/s'); }
+      else setT(r.gain, '');
+      setD(r.buy, !can);
     }
   }
   function drawAuto() {
@@ -881,21 +1142,21 @@ window.BuildVer = BuildVer;
   /* -------------------------------- upgrades -------------------------------- */
   let upKey = '', upEls = [];
   const Q_IC = '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#33333f"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2.9-1.2 1.8" fill="none" stroke="#a3a2af" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.2" fill="#a3a2af"/></svg>', STAR_IC = '<svg viewBox="0 0 24 24" class="ic-s" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#f2c14e"/></svg>', TROPHY_IC = '<svg viewBox="0 0 24 24" class="ic-s" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#f2c14e"/><path d="M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10" fill="none" stroke="#f2c14e" stroke-width="1.6"/><path d="M10.5 13h3v3.5h-3z" fill="#d49a1c"/><rect x="7.5" y="16.5" width="9" height="3.5" rx="1" fill="#f2c14e"/></svg>';
-  const kindLabel = u => u.kind === 'gen' ? I.GENS[u.gen].n : u.kind === 'all' ? 'Everything' : u.kind === 'click' ? 'Dealing' : 'Luck';
+  const kindLabel = u => u.kind === 'gen' ? I.GENS[u.gen].n : u.kind === 'all' ? 'Everything' : u.kind === 'click' ? 'Dealing' : u.kind === 'auto' ? 'Auto Dealer' : 'Luck';
   function visibleUps() { return I.UPG.filter(u => I.upgVisible(S, u)).slice(0, 40); }
   function drawUps() {
     const list = visibleUps(), key = list.map(u => u.id).join(',');
     if (key !== upKey) {
       upKey = key;
-      $('ups').innerHTML = list.length ? list.map(u => `<button class="up" data-act="upg" data-id="${u.id}"><span class="uk">${esc(kindLabel(u))}</span><span class="un">${esc(u.n)}</span><span class="ud">${esc(u.d)}</span><span class="uc">${fmt(u.cost)}</span></button>`).join('') : '<div class="empty">No upgrades right now. Buy more tables to unlock some.</div>';
+      $('ups').innerHTML = list.length ? list.map(u => `<button class="pos" data-act="upg" data-id="${u.id}"><span class="uk">${esc(kindLabel(u))}</span><span class="un">${esc(u.n)}</span><span class="ud">${esc(u.d)}</span><span class="uc">${fmt(u.cost)}</span></button>`).join('') : '<div class="empty">No upgrades right now. Buy more tables to unlock some.</div>';
       upEls = [...$('ups').querySelectorAll('.up')].map(el => ({ el, u: I.UPG_BY[el.dataset.id] }));
       const done = S.upg.map(id => I.UPG_BY[id].n);
       $('doneUps').innerHTML = done.length ? `<div>Bought this run (${done.length}):</div>${done.map(n => `<span>${esc(n)}</span>`).join('')}` : '';
     }
     let can = 0;
     for (const x of upEls) { const ok = S.chips >= x.u.cost; x.el.classList.toggle('can', ok); if (ok) can++; }
-    $('upCount').textContent = can; $('upCount').classList.toggle('hidden', !can);
-    $('buyAll').disabled = !can;
+    setT($('upCount'), String(can)); $('upCount').classList.toggle('hidden', !can);
+    setD($('buyAll'), !can);
   }
 
   /* ---------------------------------- sell ---------------------------------- */
@@ -939,6 +1200,8 @@ window.BuildVer = BuildVer;
       ['Tables owned', S.owned.reduce((a, b) => a + b, 0).toLocaleString('en')], ['Upgrades this run', `${S.upg.length} / ${I.UPG.length}`],
       ['Trophies', `${S.ach.length} / ${I.ACH.length} (+${S.ach.length * (I.perk(S, 'honor') ? 2 : 1)}% income)`], ['Star bonus', `+${fmt(S.stars * I.STAR_BONUS * 100)}%`],
       ['Stars to spend', fmt(I.starsLeft(S), 0)], ['Star Shop perks', I.perkCount(S)], ['Wheel spins', S.spins], ['Deal value', `${fmt(I.clickValue(S))} (${Math.round(I.clickPct(S) * 100)}% of income + base)`],
+      ['Auto Dealer', `${I.autoRate(S)} hand${I.autoRate(S) === 1 ? '' : 's'} a second${I.autoRate(S) && !S.autoOn ? ' (off)' : ''}`], ['Hands auto-dealt', S.autoDeals.toLocaleString('en')],
+      ['Stock trades', S.trades.toLocaleString('en')], ['Market profit', (S.tradeProfit < 0 ? '-' : '') + fmt(Math.abs(S.tradeProfit))], ['Bonds cashed in', S.bondsDone], ['Moonshots', `${S.shots} (best ×${S.bestShot.toFixed(2)})`],
       ['This run', I.fmtTime((Date.now() - S.runStarted) / 1000)], ['Time played', I.fmtTime(S.playSec)],
     ];
     $('stats').innerHTML = `<div class="stats">${rows2.map(r => `<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('')}</div>`;
@@ -965,11 +1228,11 @@ window.BuildVer = BuildVer;
     () => S.stars ? `Rumor: the owner has sold this place ${S.prestiges} time${S.prestiges === 1 ? '' : 's'} and keeps buying it back.` : 'Rumor: new owner has "no idea what they\'re doing." Owner agrees.',
   ];
   let newsAt = 0, newsK = Math.floor(Math.random() * NEWS.length);
-  function drawNews(now) {
-    if (now < newsAt) return;
+  function drawNews(now, line) {
+    if (!line && now < newsAt) return;
     newsAt = now + 9000;
-    newsK = (newsK + 1 + Math.floor(Math.random() * 3)) % NEWS.length;
-    $('ticker').outerHTML = `<span id="ticker">${esc(NEWS[newsK]())}</span>`;
+    if (!line) { newsK = (newsK + 1 + Math.floor(Math.random() * 3)) % NEWS.length; line = esc(NEWS[newsK]()); }
+    $('ticker').outerHTML = `<span id="ticker">${line}</span>`;
   }
 
   /* ------------------------------- lucky chips ------------------------------- */
@@ -1023,17 +1286,248 @@ window.BuildVer = BuildVer;
     if (b.dataset.t !== txt) { b.dataset.t = txt; b.innerHTML = WHEEL_IC + txt; b.classList.toggle('ready', ready); }
   }
 
+  /* ------------------------------ the card you deal ------------------------------ */
+  // every deal turns over the next card of a shuffled deck; when the deck runs out it's shuffled again
+  const RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SU = ['\u2660', '\u2665', '\u2666', '\u2663'];
+  let deck = [], cardT = 0;
+  function nextCard() {
+    if (!deck.length) {
+      for (let r = 0; r < 13; r++) for (let k = 0; k < 4; k++) deck.push([r, k]);
+      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    }
+    return deck.pop();
+  }
+  function flipCard() {
+    const top = $('dTop'), [r, k] = nextCard();
+    if (top.animate) top.animate([{ transform: 'rotateY(0) translateY(0)' }, { transform: 'rotateY(90deg) translateY(-10px)', offset: 0.45 }, { transform: 'rotateY(0) translateY(0)' }], { duration: 280, easing: 'ease-out' });
+    // swap the face while the card is edge-on
+    clearTimeout(cardT);
+    cardT = setTimeout(() => {
+      setT($('dPip'), RK[r]); setT($('dPip2'), RK[r]); setT($('dSuit'), SU[k] + '\uFE0E');
+      top.classList.toggle('red', k === 1 || k === 2); top.classList.toggle('ten', r === 9);
+    }, 120);
+  }
+  let drawSoon = false;
+  const redraw = () => { if (!drawSoon) { drawSoon = true; requestAnimationFrame(() => { drawSoon = false; draw(); }); } };
+
+
+  /* ---------------------------------- market ---------------------------------- */
+  // three side games on one tab: Stocks, the Vault (bonds) and Moonshot
+  const mk = { view: 'stocks', sel: 0, pct: 0.25, bpct: 0.25, spct: 0.1, auto: 0, key: '', n: -1 };
+  const PCTS = [[0.1, '10%'], [0.25, '25%'], [0.5, '50%'], [1, 'All']];
+  const signed = (x, d) => (x < 0 ? '-' : '+') + fmt(Math.abs(x), d);
+  const pctTxt = x => (x >= 0 ? '+' : '') + (Math.abs(x) >= 100 ? Math.round(x) : x.toFixed(1)) + '%';
+  function linePts(h, W, Hh, pad) {
+    let lo = Infinity, hi = 0;
+    for (const v of h) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    if (hi - lo < hi * 1e-6) { hi *= 1.01; lo *= 0.99; }
+    const n = Math.max(1, h.length - 1);
+    return h.map((v, k) => `${(k / n * W).toFixed(1)},${(pad + (1 - (v - lo) / (hi - lo)) * (Hh - 2 * pad)).toFixed(1)}`).join(' ');
+  }
+  const chg = i => { const h = S.mkt.h[i]; return 100 * (S.mkt.p[i] / h[0] - 1); };
+  const segHTML = (cur, act) => PCTS.map(([v, l]) => `<button class="${cur === v ? 'on' : ''}" data-act="${act}" data-v="${v}">${l}</button>`).join('');
+
+  function buildMarket() {
+    setH($('mseg'), [['stocks', 'Stocks'], ['vault', 'Vault'], ['shot', 'Moonshot']].map(([v, l]) => `<button class="${mk.view === v ? 'on' : ''}" data-act="mview" data-v="${v}">${l}</button>`).join(''));
+    let h = '';
+    if (mk.view === 'stocks') {
+      const st = I.STOCKS[mk.sel];
+      h = `<div class="stocks">${I.STOCKS.map(x => `<button class="stk${x.i === mk.sel ? ' on' : ''}" data-act="stk" data-i="${x.i}">
+          <span class="tk" style="--c:${x.c}">${x.id}</span><span class="sn">${esc(x.n)}</span>
+          <svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline id="sp${x.i}" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+          <span class="sp" id="spp${x.i}"></span><span class="sc" id="spc${x.i}"></span><span class="sh" id="sph${x.i}"></span></button>`).join('')}</div>
+        <div class="card sdet">
+          <div class="shead"><div><span class="tk" style="--c:${st.c}">${st.id}</span> <b>${esc(st.n)}</b>${st.div ? '<small class="divtag">pays a dividend</small>' : ''}</div><div class="sbig" id="mdP"></div></div>
+          <svg class="chart" viewBox="0 0 600 180" preserveAspectRatio="none"><polygon id="mdA" fill="${st.c}" opacity=".12"/><polyline id="mdL" fill="none" stroke="${st.c}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>
+          <div class="schg" id="mdC"></div>
+          <div class="sgrid"><div><small>Your shares</small><b id="mdS"></b></div><div><small>Worth</small><b id="mdV"></b></div><div><small>Profit</small><b id="mdPL"></b></div></div>
+          <div class="trade"><div class="seg">${segHTML(mk.pct, 'mpct')}</div><button class="btn gold" data-act="sbuy" id="mdBuy"></button></div>
+          <div class="trade"><span class="muted">Sell</span><div class="row3"><button class="btn small" data-act="ssell" data-v="0.25" id="mdS1">25%</button><button class="btn small" data-act="ssell" data-v="0.5" id="mdS2">Half</button><button class="btn small" data-act="ssell" data-v="1" id="mdS3">All</button></div></div>
+        </div>
+        <div class="card mnews"><h3>Market news</h3><div id="mdN"></div></div>
+        <p class="fine">Prices move every 3 seconds, even while you're away, and swing up and down in cycles: buying after a big drop usually pays. Dividend stocks pay you a little every tick. Profits count toward your stars. Selling the casino sells your shares too.</p>`;
+    } else if (mk.view === 'vault') {
+      h = `<div class="card"><h2>The Vault</h2><p>Lock chips away and get more back when the time's up. Time away counts, so a Night Vault before bed is free money. Up to ${I.BOND_SLOTS} at once.</p>
+          <div class="trade"><span class="muted">Lock</span><div class="seg">${segHTML(mk.bpct, 'bpct')}</div><span class="muted" id="vAmt"></span></div>
+          <div class="bonds">${I.BONDS.map(b => `<div class="bond"><b>${esc(b.n)}</b><small>${b.min < 60 ? b.min + ' minutes' : b.min / 60 + (b.min === 60 ? ' hour' : ' hours')}</small><div class="bret">+${Math.round(b.r * 100)}%</div><button class="btn gold small" data-act="bbuy" data-k="${b.k}" id="vb${b.k}">Lock</button></div>`).join('')}</div></div>
+        <div class="card"><h3>Your bonds</h3><div id="vList"></div></div>
+        <p class="fine">Bonds are chips, so selling the casino takes them too: cash them in first.</p>`;
+    } else {
+      h = `<div class="card shot"><div class="shotwrap"><canvas id="shotCv" width="600" height="260"></canvas><div class="shotm" id="shotM">×1.00</div><div class="shotmsg" id="shotMsg">Bet, launch, and cash out before the rocket blows.</div></div>
+          <div class="hist" id="shotH"></div>
+          <div class="trade"><span class="muted">Bet</span><div class="seg">${segHTML(mk.spct, 'spct')}</div><span class="muted" id="shotBet"></span></div>
+          <div class="trade"><span class="muted">Auto cash out</span><div class="seg">${[[0, 'Off'], [1.5, '×1.5'], [2, '×2'], [5, '×5'], [10, '×10']].map(([v, l]) => `<button class="${mk.auto === v ? 'on' : ''}" data-act="sauto" data-v="${v}">${l}</button>`).join('')}</div></div>
+          <div class="row" style="justify-content:center;margin-top:10px"><button class="btn gold big2" data-act="shot" id="shotBtn">Launch</button></div></div>
+        <p class="fine">The rocket's multiplier climbs until it blows up at a random point. It reaches ×2 about half the time and ×10 about 1 time in 10. Cash out in time and win your bet times the multiplier; too late and the bet's gone. The house keeps 3%. It's a casino. Wins count toward your stars.</p>`;
+    }
+    setH($('mkt'), h);
+    mk.n = -1;
+    if (shot && !shot.done && $('shotBtn')) $('shotBtn').classList.add('cash');
+    if (mk.view === 'shot') { paintShot(); drawShotHist(); }
+  }
+  function drawMarket(full) {
+    const key = mk.view + '|' + mk.sel + '|' + (mk.view === 'vault' ? S.bonds.length : '');
+    if (key !== mk.key || full === 'rebuild') { mk.key = key; buildMarket(); }
+    const now = Date.now();
+    setT($('mNote'), `Cash: ${fmt(S.chips)}`);
+    if (mk.view === 'stocks') {
+      const m = S.mkt, i = mk.sel, st = I.STOCKS[i];
+      if (mk.n !== m.n) {      // charts only change when the market ticks
+        mk.n = m.n;
+        for (const x of I.STOCKS) {
+          setA($('sp' + x.i), 'points', linePts(m.h[x.i], 100, 30, 2));
+          const c = chg(x.i);
+          setA($('sp' + x.i), 'stroke', c >= 0 ? '#2fd17a' : '#ff5b6b');
+          setT($('spp' + x.i), fmt(m.p[x.i], 1));
+          setH($('spc' + x.i), `<span class="${c >= 0 ? 'pos' : 'neg'}">${pctTxt(c)}</span>`);
+        }
+        const pts = linePts(m.h[i], 600, 180, 10);
+        setA($('mdL'), 'points', pts); setA($('mdA'), 'points', `0,180 ${pts} 600,180`);
+        setT($('mdP'), fmt(m.p[i], 1));
+        const c = chg(i);
+        setH($('mdC'), `<span class="${c >= 0 ? 'pos' : 'neg'}">${pctTxt(c)}</span> over the last ${I.fmtTime(m.h[i].length * I.MKT_STEP / 1000)}`);
+        setH($('mdN'), m.news.length ? m.news.slice().reverse().map(n => `<div><b class="${n.up ? 'pos' : 'neg'}">${n.s}</b> ${esc(n.txt)}</div>`).join('') : '<div class="muted">Quiet day on the Strip.</div>');
+      }
+      for (const x of I.STOCKS) setT($('sph' + x.i), m.sh[x.i] > 0 ? 'You own ' + fmt(I.holding(S, x.i)) : '');
+      const val = I.holding(S, i), pl = val - m.bs[i];
+      setT($('mdS'), m.sh[i] > 0 ? fmt(m.sh[i]) : 'None');
+      setT($('mdV'), fmt(val));
+      setH($('mdPL'), m.sh[i] > 0 ? `<span class="${pl >= 0 ? 'pos' : 'neg'}">${signed(pl)} (${pctTxt(100 * pl / Math.max(m.bs[i], 1e-300))})</span>` : '–');
+      const amt = S.chips * mk.pct;
+      setT($('mdBuy'), `Buy ${fmt(amt)} of ${st.id}`); setD($('mdBuy'), !(amt > 0));
+      for (const k of [1, 2, 3]) setD($('mdS' + k), !(m.sh[i] > 0));
+    } else if (mk.view === 'vault') {
+      const amt = S.chips * mk.bpct, full2 = S.bonds.length >= I.BOND_SLOTS;
+      setT($('vAmt'), fmt(amt) + ' chips');
+      for (const b of I.BONDS) { const el = $('vb' + b.k); setT(el, full2 ? 'Vault full' : `Lock → ${fmt(amt * (1 + b.r))}`); setD(el, full2 || !(amt > 0)); }
+      setH($('vList'), S.bonds.length ? S.bonds.map((b, j) => {
+        const B = I.BONDS[b.k], left = b.at - now, done = left <= 0, f = Math.min(1, 1 - left / (B.min * 60000));
+        return `<div class="bline${done ? ' ready' : ''}"><div><b>${esc(B.n)}</b> · ${fmt(b.amt)} → <b class="pos">${fmt(b.pay)}</b><div class="bbar"><i style="width:${(100 * Math.max(0, f)).toFixed(1)}%"></i></div></div>${done ? `<button class="btn gold small" data-act="bcash" data-j="${j}">Cash in</button>` : `<span class="muted">${I.fmtTime(left / 1000)}</span>`}</div>`;
+      }).join('') : '<div class="muted">Nothing locked away right now.</div>');
+    } else {
+      setT($('shotBet'), shot && !shot.done ? '' : fmt(S.chips * mk.spct) + ' chips');
+    }
+  }
+
+  /* --------------------------------- moonshot --------------------------------- */
+  let shot = null, shotT0 = 0, shotRaf = 0, shotEnd = null;
+  const shotHist = [];
+  const shotNow = () => (shot ? I.shotMult((performance.now() - shotT0) / 1000) : 1);
+  function endShot() { if (shot && !shot.done) shot.done = true; shot = null; cancelAnimationFrame(shotRaf); shotRaf = 0; }
+  function shotLaunch() {
+    if (shot && !shot.done) return;
+    const s = I.shotStart(S, S.chips * mk.spct);
+    if (!s) return;
+    shot = s; shotT0 = performance.now(); shotEnd = null;
+    Snd.buy();
+    setT($('shotBtn'), 'Cash out'); $('shotBtn').classList.add('cash');
+    setT($('shotMsg'), '');
+    shotFrame();
+  }
+  function shotCashOut(m) {
+    if (!shot || shot.done) return;
+    const win = I.shotCash(S, shot, m);
+    if (win > 0) { Snd.lucky(); shotEnd = { m, win: true }; toast(`<b>Cashed out at ×${m.toFixed(2)}</b> +${fmt(win)} chips`, 'gold', 3500); }
+    finishShot();
+  }
+  function finishShot() {
+    shotHist.unshift(shot.crash); shotHist.length = Math.min(shotHist.length, 12);
+    if (!shotEnd) { shotEnd = { m: shot.crash, win: false }; shot.done = true; Snd.up(); }
+    const b = $('shotBtn'); if (b) { setT(b, 'Launch'); b.classList.remove('cash'); }
+    const msg = $('shotMsg');
+    if (msg) setH(msg, shotEnd.win ? `You got out at <b class="pos">×${shotEnd.m.toFixed(2)}</b>. It blew at ×${shot.crash.toFixed(2)}.` : `<b class="neg">Boom at ×${shot.crash.toFixed(2)}.</b> The bet's gone.`);
+    drawShotHist(); paintShot(true);
+    shot = null; cancelAnimationFrame(shotRaf); shotRaf = 0;
+  }
+  // checked from the main loop too, so auto cash-outs and crashes still happen if you switch tabs
+  function shotWatch() {
+    if (!shot || shot.done) return;
+    const m = shotNow();
+    if (mk.auto && m >= mk.auto && mk.auto <= shot.crash) return shotCashOut(mk.auto);
+    if (m >= shot.crash) finishShot();
+  }
+  function shotFrame() {
+    shotWatch();
+    if (!shot) return;
+    paintShot();
+    shotRaf = requestAnimationFrame(shotFrame);
+  }
+  function drawShotHist() { setH($('shotH'), shotHist.map(c => `<span class="${c >= 2 ? 'pos' : 'neg'}">×${c.toFixed(2)}</span>`).join('')); }
+  function paintShot(ended) {
+    const cv = $('shotCv'); if (!cv) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), Wc = cv.clientWidth || 600, Hc = cv.clientHeight || 260;
+    if (cv.width !== Math.round(Wc * dpr)) { cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wc, Hc);
+    const flying = shot && !shot.done, mNow = flying ? shotNow() : shotEnd ? shotEnd.m : 1;
+    const crashM = !flying && shotEnd ? (shotEnd.win ? mNow : shotEnd.m) : mNow;
+    const sec = I.shotTime(Math.max(1, flying ? mNow : crashM)), tMax = Math.max(8, sec * 1.15), mMax = Math.max(2, (flying ? mNow : crashM) * 1.25);
+    const X = t => 30 + (t / tMax) * (Wc - 50), Y = m => Hc - 22 - ((m - 1) / (mMax - 1)) * (Hc - 50);
+    // grid
+    g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1; g.fillStyle = 'rgba(255,255,255,.35)'; g.font = '11px system-ui,sans-serif';
+    const step = mMax > 20 ? 10 : mMax > 6 ? 2 : mMax > 3 ? 1 : 0.5;
+    for (let m = 1; m <= mMax; m += step) { const y = Y(m); g.beginPath(); g.moveTo(30, y); g.lineTo(Wc - 10, y); g.stroke(); g.fillText('×' + (+m.toFixed(1)), 2, y + 4); }
+    if (!shot && !shotEnd) return;
+    // the climb
+    g.beginPath(); g.moveTo(X(0), Y(1));
+    for (let k = 1; k <= 60; k++) { const t = sec * k / 60; g.lineTo(X(t), Y(I.shotMult(t))); }
+    const lost = !flying && shotEnd && !shotEnd.win;
+    g.strokeStyle = lost ? '#ff5b6b' : '#2fd17a'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+    g.lineTo(X(sec), Y(1)); g.closePath(); g.fillStyle = lost ? 'rgba(255,91,107,.10)' : 'rgba(47,209,122,.10)'; g.fill();
+    const x = X(sec), y = Y(I.shotMult(sec));
+    if (lost) {      // a drawn explosion
+      g.save(); g.translate(x, y);
+      for (let k = 0; k < 12; k++) { g.rotate(Math.PI / 6); g.fillStyle = k % 2 ? '#ffcc4d' : '#ff5b6b'; g.beginPath(); g.moveTo(-4, 0); g.lineTo(0, -(k % 2 ? 16 : 24)); g.lineTo(4, 0); g.fill(); }
+      g.fillStyle = '#fff4cf'; g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.restore();
+    } else {         // a little rocket, pointing along the curve
+      const a = Math.atan2(Y(I.shotMult(sec)) - Y(I.shotMult(Math.max(0, sec - 0.3))), X(sec) - X(Math.max(0, sec - 0.3)));
+      g.save(); g.translate(x, y); g.rotate(a);
+      g.fillStyle = '#ffcc4d'; g.beginPath(); g.moveTo(-14, 0); g.lineTo(-22, -4 - Math.random() * 3); g.lineTo(-19, 0); g.lineTo(-22, 4 + Math.random() * 3); g.fill();
+      g.fillStyle = '#eeedf2'; g.beginPath(); g.moveTo(10, 0); g.quadraticCurveTo(4, -7, -12, -6); g.lineTo(-12, 6); g.quadraticCurveTo(4, 7, 10, 0); g.fill();
+      g.fillStyle = '#ff3d81'; g.beginPath(); g.moveTo(-6, -6); g.lineTo(-14, -11); g.lineTo(-12, -5); g.fill(); g.beginPath(); g.moveTo(-6, 6); g.lineTo(-14, 11); g.lineTo(-12, 5); g.fill();
+      g.fillStyle = '#5fd4e0'; g.beginPath(); g.arc(1, 0, 2.6, 0, 7); g.fill();
+      g.restore();
+    }
+    const el = $('shotM');
+    if (el) { setT(el, '×' + (flying ? mNow : crashM).toFixed(2)); el.className = 'shotm' + (lost ? ' neg' : flying ? '' : ' pos'); }
+    const b = $('shotBtn');
+    if (b && flying) setT(b, `Cash out ${fmt(shot.bet * mNow)}`);
+  }
+
   /* --------------------------------- actions --------------------------------- */
   const H = {
     deal(el, e) {
       const v = I.deal(S);
       Snd.deal();
-      const d = $('deal'); d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit');
-      const r = d.getBoundingClientRect();
+      flipCard();
+      const r = $('deal').getBoundingClientRect();
       const x = e && e.clientX ? e.clientX : r.left + r.width / 2, y = e && e.clientY ? e.clientY : r.top + r.height / 3;
       pop(x, y, '+' + fmt(v));
-      draw();
+      redraw();   // many clicks a second share one redraw per frame
     },
+    autodeal() { S.autoOn = !S.autoOn; autoAcc = 0; draw(true); },
+    mview(el) { mk.view = el.dataset.v; mk.key = ''; draw(true); },
+    stk(el) { mk.sel = +el.dataset.i; draw(true); },
+    mpct(el) { mk.pct = +el.dataset.v; mk.key = ''; draw(true); },
+    bpct(el) { mk.bpct = +el.dataset.v; mk.key = ''; draw(true); },
+    spct(el) { if (shot && !shot.done) return; mk.spct = +el.dataset.v; mk.key = ''; draw(true); },
+    sauto(el) { mk.auto = +el.dataset.v; mk.key = ''; draw(true); },
+    sbuy() {
+      const amt = S.chips * mk.pct, st = I.STOCKS[mk.sel];
+      if (I.buyStock(S, mk.sel, amt)) { Snd.buy(); toast(`Bought ${fmt(amt)} of <b>${st.id}</b> at ${fmt(S.mkt.p[mk.sel], 1)}`); draw(true); }
+    },
+    ssell(el) {
+      const st = I.STOCKS[mk.sel], r = I.sellStock(S, mk.sel, +el.dataset.v);
+      if (r) { Snd.buy(); toast(`Sold <b>${st.id}</b> for ${fmt(r.got)} (<span class="${r.profit >= 0 ? 'pos' : 'neg'}">${signed(r.profit)}</span>)`, r.profit > 0 ? 'gold' : ''); rowKey = ''; draw(true); }
+    },
+    bbuy(el) {
+      const k = +el.dataset.k, amt = S.chips * mk.bpct;
+      if (I.buyBond(S, k, amt)) { Snd.buy(); toast(`Locked ${fmt(amt)} in a <b>${esc(I.BONDS[k].n)}</b>`); save(); draw(true); }
+    },
+    bcash(el) {
+      const got = I.cashBond(S, +el.dataset.j);
+      if (got) { Snd.lucky(); toast(`<b>Bond cashed in</b> +${fmt(got)} chips`, 'gold'); save(); draw(true); }
+    },
+    shot() { if (shot && !shot.done) shotCashOut(shotNow()); else shotLaunch(); draw(true); },
     buy(el) {
       const i = +el.dataset.i;
       let n = S.buy === 'max' ? I.maxN(S, i) : I.buyCount(S, i);
@@ -1050,7 +1544,8 @@ window.BuildVer = BuildVer;
     tab(el) {
       tab = el.dataset.tab;
       for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.tab === tab);
-      for (const p of ['tables', 'upgrades', 'sell', 'trophies', 'stats']) $('p-' + p).classList.toggle('hidden', p !== tab);
+      for (const p of ['tables', 'upgrades', 'market', 'sell', 'trophies', 'stats']) $('p-' + p).classList.toggle('hidden', p !== tab);
+      if (tab === 'market') mk.key = '';
       draw(true);
     },
     lucky(el) { catchLucky(el); },
@@ -1086,11 +1581,11 @@ window.BuildVer = BuildVer;
       const pend = I.pendingStars(S);
       if (pend < 1) return;
       const now = 1 + S.stars * I.STAR_BONUS, after = 1 + (S.stars + pend) * I.STAR_BONUS;
-      modal(`<h2>${STAR_IC}Sell the casino?</h2><p>You get <b style="color:var(--gold)">+${fmt(pend, 0)} stars</b> and your income goes from ×${fmt(now)} to <b>×${fmt(after)}</b>.</p><p>Chips, tables and upgrades start over. Stars, trophies and stats stay.</p><div class="row"><button class="btn gold" data-act="sellyes">Sell it</button><button class="btn" data-act="close">Not yet</button></div>`);
+      modal(`<h2>${STAR_IC}Sell the casino?</h2><p>You get <b style="color:var(--gold)">+${fmt(pend, 0)} stars</b> and your income goes from ×${fmt(now)} to <b>×${fmt(after)}</b>.</p><p>Chips, tables and upgrades start over. Stars, trophies and stats stay.</p>${I.holdingsValue(S) > 0 || S.bonds.length ? `<p class="warnp">Your shares (worth ${fmt(I.holdingsValue(S))})${S.bonds.length ? ` and ${S.bonds.length} bond${S.bonds.length > 1 ? 's' : ''} in the Vault` : ''} go with the casino. Cash them in first if you want the chips.</p>` : ''}<div class="row"><button class="btn gold" data-act="sellyes">Sell it</button><button class="btn" data-act="close">Not yet</button></div>`);
     },
     sellyes() {
       const add = I.sell(S);
-      closeModal(); rowKey = ''; upKey = '';
+      closeModal(); rowKey = ''; upKey = ''; mk.key = ''; endShot();
       if (add) { Snd.lucky(); toast(`Sold! +${fmt(add, 0)} stars. Your new casino makes ×${fmt(1 + S.stars * I.STAR_BONUS)} as much. Spend stars in the Star Shop.`, 'gold', 5000); }
       save(); H.tab({ dataset: { tab: 'tables' } });
     },
@@ -1118,12 +1613,12 @@ window.BuildVer = BuildVer;
       try {
         const o = dec($('saveIn').value);
         if (!o || !Array.isArray(o.owned)) throw new Error('bad');
-        S = I.load(o); S.last = Date.now(); rowKey = ''; upKey = ''; achN = -1;
+        S = I.load(o); S.last = Date.now(); rowKey = ''; upKey = ''; achN = -1; mk.key = ''; endShot();
         save(); closeModal(); drawBuySeg(); draw(true); toast('Save loaded');
       } catch (e) { toast("That doesn't look like a House Edge save", '', 3500); }
     },
     reset() { modal(`<h2>Start completely over?</h2><p>This wipes everything: chips, tables, stars, trophies and stats. There's no undo.</p><div class="row"><button class="btn danger" data-act="resetyes">Wipe it all</button><button class="btn" data-act="settings">Keep playing</button></div>`); },
-    resetyes() { S = I.fresh(); rowKey = ''; upKey = ''; achN = -1; save(); closeModal(); drawBuySeg(); H.tab({ dataset: { tab: 'tables' } }); toast('Fresh start. Deal a hand to begin.'); },
+    resetyes() { S = I.fresh(); rowKey = ''; upKey = ''; achN = -1; mk.key = ''; endShot(); save(); closeModal(); drawBuySeg(); H.tab({ dataset: { tab: 'tables' } }); toast('Fresh start. Deal a hand to begin.'); },
     close() { closeModal(); },
   };
   let tab = 'tables';
@@ -1139,28 +1634,37 @@ window.BuildVer = BuildVer;
 
   /* ---------------------------------- loop ---------------------------------- */
   function draw(full) {
-    const total = I.cps(S);
-    $('chips').textContent = fmt(S.chips);
-    $('cps').textContent = fmt(total);
-    const fz = S.frenzyUntil - Date.now(), fv = S.feverUntil - Date.now();
+    if (document.hidden && !full) return;   // nobody's looking: just keep counting
+    const total = I.cps(S), now = Date.now();
+    setT($('chips'), fmt(S.chips));
+    setT($('cps'), fmt(total));
+    const fz = S.frenzyUntil - now, fv = S.feverUntil - now;
     $('frenzy').classList.toggle('hidden', fz <= 0);
-    if (fz > 0) $('frenzy').textContent = `×7 · ${Math.ceil(fz / 1000)}s`;
+    if (fz > 0) setT($('frenzy'), `×7 · ${Math.ceil(fz / 1000)}s`);
     $('fever').classList.toggle('hidden', fv <= 0);
-    if (fv > 0) $('fever').textContent = `Deals ×${I.FEVER} · ${Math.ceil(fv / 1000)}s`;
+    if (fv > 0) setT($('fever'), `Deals ×${I.FEVER} · ${Math.ceil(fv / 1000)}s`);
     $('deal').classList.toggle('fever', fv > 0);
     drawWheelBtn();
-    $('dval').textContent = '+' + fmt(I.clickValue(S)) + ' per deal';
-    $('stars').innerHTML = `${STAR_IC}${fmt(S.stars, 0)}${S.stars ? ` · +${fmt(S.stars * I.STAR_BONUS * 100)}%` : ''}`;
-    $('trophies').innerHTML = `${TROPHY_IC}${S.ach.length}/${I.ACH.length}`;
-    $('tabSell').innerHTML = I.pendingStars(S) >= 1 ? `${STAR_IC}Stars <b>+${fmt(I.pendingStars(S), 0)}</b>` : STAR_IC + 'Stars';
+    const ar = I.autoRate(S);
+    $('autoBtn').classList.toggle('hidden', !ar);
+    if (ar) { setH($('autoBtn'), `<span class="dot"></span>Auto Dealer · ${ar} a second · <b>${S.autoOn ? 'On' : 'Off'}</b>`); $('autoBtn').classList.toggle('on', S.autoOn); }
+    setT($('dval'), '+' + fmt(I.clickValue(S)) + ' per deal');
+    setH($('stars'), `${STAR_IC}${fmt(S.stars, 0)}${S.stars ? ` · +${fmt(S.stars * I.STAR_BONUS * 100)}%` : ''}`);
+    setH($('trophies'), `${TROPHY_IC}${S.ach.length}/${I.ACH.length}`);
+    const pend = I.pendingStars(S);
+    setH($('tabSell'), pend >= 1 ? `${STAR_IC}Stars <b>+${fmt(pend, 0)}</b>` : STAR_IC + 'Stars');
+    const ready = S.bonds.filter(b => now >= b.at).length;
+    setT($('mktBadge'), String(ready)); $('mktBadge').classList.toggle('hidden', !ready);
     if (tab === 'tables') { drawGens(total); drawAuto(); }
     drawUps();
+    if (tab === 'market') drawMarket(full);
     if (tab === 'sell' && (full || tick % 10 === 0)) { drawSell(); drawShop(); }
     if (tab === 'trophies') drawAchs();
     if (tab === 'stats' && (full || tick % 10 === 0)) drawStats();
-    document.title = `${fmt(S.chips)} chips · House Edge`;
+    const title = `${fmt(S.chips)} chips · House Edge`;
+    if (document.title !== title) document.title = title;
   }
-  let tick = 0;
+  let tick = 0, autoAcc = 0, autoFx = 0;
   function loop() {
     const now = Date.now();
     const dt = (now - S.last) / 1000;
@@ -1170,7 +1674,31 @@ window.BuildVer = BuildVer;
       const sec = Math.min(I.offlineCap(S), dt), amt = I.baseCps(S) * sec;
       I.earn(S, amt);
       if (amt > 0) toast(`While you were away (${I.fmtTime(sec)}): +${fmt(amt)} chips`, 'gold', 5000);
-    } else if (dt > 0) I.tick(S, dt, now);
+    } else if (dt > 0) {
+      I.tick(S, dt, now);
+      // the auto dealer works while the game is open
+      const ar = S.autoOn ? I.autoRate(S) : 0;
+      if (ar > 0) {
+        autoAcc += ar * dt;
+        const n = Math.floor(autoAcc);
+        if (n > 0) {
+          autoAcc -= n;
+          const v = I.autoDeal(S, n, now);
+          if (!document.hidden && now - autoFx > 180) {
+            autoFx = now; flipCard();
+            const r = $('deal').getBoundingClientRect();
+            if (r.width) pop(r.left + r.width * (0.3 + Math.random() * 0.4), r.top + r.height * 0.3, '+' + fmt(v), 'auto');
+          }
+        }
+      } else autoAcc = 0;
+    }
+    // the stock market moves every few seconds
+    for (const n of I.mktTick(S, now)) {
+      const st = I.STOCKS.find(x => x.id === n.s);
+      drawNews(now, `<b class="${n.up ? 'pos' : 'neg'}">${n.s} ${n.up ? '▲' : '▼'}${n.pct}%</b> ${esc(n.txt)}`);
+      if (S.mkt.sh[st.i] > 0) toast(`<b class="${n.up ? 'pos' : 'neg'}">${n.s} ${n.up ? '▲' : '▼'}${n.pct}%</b> ${esc(n.txt)}`, n.up ? 'gold' : '', 4200);
+    }
+    shotWatch();
     tick++;
     if (now >= luckyAt) spawnLucky(now);
     if (tick % 10 === 0) {
@@ -1185,6 +1713,7 @@ window.BuildVer = BuildVer;
   /* ---------------------------------- start ---------------------------------- */
   $('bSound').innerHTML = S.sound ? '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   drawBuySeg();
+  I.mktTick(S, Date.now());
   draw(true);
   drawNews(Date.now());
   setInterval(loop, 100);
@@ -1195,7 +1724,7 @@ window.BuildVer = BuildVer;
   } else if (!S.clicks && !S.earnedAll) {
     toast('Deal a hand to earn your first chips, then buy a Card Table.', 'gold', 6000);
   }
-  window.__idle = { get S() { return S; }, set S(v) { S = v; }, I, save, H };
+  window.__idle = { get S() { return S; }, set S(v) { S = v; }, I, save, H, draw, get shot() { return shot; } };
 })();
 
 
