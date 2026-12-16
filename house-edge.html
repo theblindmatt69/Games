@@ -211,6 +211,36 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
 .picker button .mk [stroke]{stroke:#eeedf2;fill:none}
 .endbox .trophy{font-size:0;line-height:0;display:grid;place-items:center}
 .endbox .trophy .big-ic{width:72px;height:72px}
+
+/* ---------- new: income gain on buy buttons, fever, wheel, star shop, pit boss ---------- */
+.gen .buy em{display:block;font-style:normal;font-size:11px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+.gen.can .buy em{color:#0d5a2f}
+.frz.fev{background:#8b5cf6}
+#deal.fever{box-shadow:inset 0 0 0 3px #b99bff,inset 0 0 40px rgba(0,0,0,.45),0 0 34px rgba(185,155,255,.75)}
+.wheelbtn{display:flex;align-items:center;gap:8px;margin:10px auto 0;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:800;font-size:13px}
+.wheelbtn.ready{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1a00;border-color:#b87708;animation:pulse 1s infinite alternate}
+.wheelbtn svg{width:18px;height:18px}
+.wheelwrap{position:relative;width:min(300px,76vw);margin:8px auto 14px}
+.wheelwrap svg.wh{width:100%;height:auto;display:block;transition:transform 4.2s cubic-bezier(.12,.8,.2,1)}
+.wheelwrap .ptr{position:absolute;left:50%;top:-6px;translate:-50% 0;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--gold);filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));z-index:2}
+.wheelres{min-height:52px;text-align:center}
+.wheelres b{display:block;font-size:20px;color:var(--gold)}
+.autobar{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 10px}
+.autobar button{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-weight:800;font-size:12.5px;color:var(--muted)}
+.autobar button.on{background:rgba(47,209,122,.16);border-color:var(--green);color:var(--green)}
+#starShop{margin-top:14px}
+#starShop h2{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+#starShop .left{color:var(--muted);font-size:13px;margin-bottom:10px}
+.perk{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);margin-bottom:8px}
+.perk .pi{flex:1}
+.perk .pn{font-weight:900}
+.perk .pn small{margin-left:6px;color:var(--muted);font-weight:700;font-size:11.5px}
+.perk .pd{color:var(--muted);font-size:12.5px;margin-top:2px}
+.perk button{min-width:96px;padding:8px 10px;border-radius:11px;border:1px solid #4a3a60;background:var(--panel2);font-weight:900;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:4px}
+.perk.can button{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1a00;border-color:#b87708}
+.perk.max{opacity:.6}
+.perk.locked{opacity:.45}
+
 </style>
 </head>
 <body>
@@ -225,13 +255,14 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
 <main id="app">
   <section id="bank">
     <div class="chips"><span class="chipico" aria-hidden="true"></span><span id="chips">0</span></div>
-    <div class="cps"><span id="cps">0</span> chips per second <span id="frenzy" class="frz hidden"></span></div>
+    <div class="cps"><span id="cps">0</span> chips per second <span id="frenzy" class="frz hidden"></span><span id="fever" class="frz fev hidden"></span></div>
     <button id="deal" data-act="deal" aria-label="Deal a hand">
       <span class="stack"><i></i><i></i><i class="top"><span class="pip">A</span><span class="suit">♠</span></i></span>
       <span class="dlabel">DEAL A HAND</span>
       <span class="dval" id="dval">+1</span>
     </button>
     <div class="perks"><span id="stars" title="Stars from selling your casino"><svg viewBox="0 0 24 24" class="ic-s" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#f2c14e"/></svg>0</span><span id="trophies" title="Trophies"><svg viewBox="0 0 24 24" class="ic-s" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#f2c14e"/><path d="M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5A3.5 3.5 0 0 1 16.5 10" fill="none" stroke="#f2c14e" stroke-width="1.6"/><path d="M10.5 13h3v3.5h-3z" fill="#d49a1c"/><rect x="7.5" y="16.5" width="9" height="3.5" rx="1" fill="#f2c14e"/></svg>0</span></div>
+    <button id="wheelBtn" class="wheelbtn hidden" data-act="wheel"></button>
     <div class="ticker"><span id="ticker"></span></div>
   </section>
   <section id="shop">
@@ -244,6 +275,7 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
     </nav>
     <div class="pane" id="p-tables">
       <div class="buybar"><span>Buy amount</span><div class="seg" id="buyseg"></div></div>
+      <div class="autobar hidden" id="autoBar"></div>
       <div id="gens"></div>
     </div>
     <div class="pane hidden" id="p-upgrades">
@@ -251,7 +283,7 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
       <div id="ups"></div>
       <div class="done-ups" id="doneUps"></div>
     </div>
-    <div class="pane hidden" id="p-sell"><div id="sell"></div></div>
+    <div class="pane hidden" id="p-sell"><div id="sell"></div><div id="starShop"></div></div>
     <div class="pane hidden" id="p-trophies"><div id="achs"></div></div>
     <div class="pane hidden" id="p-stats"><div id="stats"></div></div>
   </section>
@@ -264,7 +296,8 @@ body{background:radial-gradient(1100px 700px at 30% 0%,#181820 0,transparent 62%
 /* House Edge: the game's rules and numbers. No DOM in here, so the pacing
    simulation (test/sim.js) runs the exact same code the page does. */
 const Idle = (() => {
-  const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc', 'TDc', 'QaDc', 'QiDc', 'SxDc', 'SpDc', 'OcDc', 'NoDc', 'Vg'];
+  const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc', 'TDc', 'QaDc', 'QiDc', 'SxDc', 'SpDc', 'OcDc', 'NoDc', 'Vg',
+    'UVg', 'DVg', 'TVg', 'QaVg', 'QiVg', 'SxVg', 'SpVg', 'OcVg', 'NoVg', 'Tg', 'UTg', 'DTg', 'TTg', 'QaTg', 'QiTg', 'SxTg', 'SpTg', 'OcTg', 'NoTg', 'Qd'];
   // the casino's money-makers, cheapest first: [id, name, icon, base cost, chips/sec each]
   const GENS = [
     ['table', 'Card Table', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><rect x="3.5" y="5" width="10" height="14" rx="2" fill="#e8e2d6" transform="rotate(-12 8.5 12)"/><rect x="10" y="4" width="10" height="14" rx="2" fill="#fff"/><path d="M15 8.5c1.5 1.6 2.5 2.3 2.5 3.6a1.6 1.6 0 0 1-2.5 1.2 1.6 1.6 0 0 1-2.5-1.2c0-1.3 1-2 2.5-3.6z" fill="#e8403f"/></svg>', 15, 0.3],
@@ -278,18 +311,57 @@ const Idle = (() => {
     ['roof', 'Rooftop Casino', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="#1d1a3a"/><path d="M3 21V12h4V8h3v5h3V6h4v7h4v8z" fill="#3a3466"/><g fill="#f2c14e"><rect x="8" y="10" width="1" height="1"/><rect x="14" y="9" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/><rect x="5" y="15" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/></g><circle cx="17.5" cy="5" r="1.5" fill="#fff8d0"/></svg>', 5.1e9, 3e6],
     ['boat', 'Floating Casino', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><path d="M2.5 14h19l-3 5.5h-13z" fill="#eeedf2"/><path d="M6 14V10h12v4" fill="#e8403f"/><rect x="9" y="6" width="3" height="4" fill="#f2c14e"/><path d="M2 21.5c2-1 3-1 5 0s3 1 5 0 3-1 5 0 3 1 5 0" fill="none" stroke="#5fd4e0" stroke-width="1.4" stroke-linecap="round"/></svg>', 7.5e10, 2.9e7],
     ['moon', 'Moon Casino', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#e9e4cf"/><circle cx="9" cy="9" r="2" fill="#cfc8ad"/><circle cx="15" cy="14" r="2.8" fill="#cfc8ad"/><circle cx="9.5" cy="15.5" r="1.2" fill="#cfc8ad"/></svg>', 1.2e12, 3e8],
+    ['mars', 'Mars Resort', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d0583a"/><path d="M4 9.5c2.5 1 4.5.2 6.5 1.2s3.5 1.8 7 1.2" fill="none" stroke="#a8402a" stroke-width="1.5" stroke-linecap="round"/><circle cx="16.5" cy="7" r="1.3" fill="#a8402a"/><path d="M6.5 17.5a5.5 4.5 0 0 1 11 0z" fill="#bfe7f0"/><path d="M12 13v4.5M9 14.3l1 3.2M15 14.3l-1 3.2" stroke="#7fb9c7" stroke-width=".7"/></svg>', 1.2e15, 3e9],
+    ['orbit', 'Space Station', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><path d="M8 12h8M12 3.5v17" stroke="#b9b8c6" stroke-width="1.3"/><rect x="1.5" y="9.5" width="6" height="5" rx=".6" fill="#5b8def"/><rect x="16.5" y="9.5" width="6" height="5" rx=".6" fill="#5b8def"/><path d="M4.5 9.5v5M19.5 9.5v5" stroke="#9db8f5" stroke-width=".6"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.6" fill="#eeedf2"/><circle cx="12" cy="12" r="1.6" fill="#f2c14e"/><circle cx="12" cy="3.5" r="1.5" fill="#e8403f"/></svg>', 1.2e18, 3e10],
+    ['sun', 'Solar Palace', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><g stroke="#f2c14e" stroke-width="1.8" stroke-linecap="round"><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"/></g><circle cx="12" cy="12" r="5.8" fill="#f7a531"/><circle cx="12" cy="12" r="3.7" fill="#ffd45e"/></svg>', 1.2e21, 3e11],
+    ['galaxy', 'Galaxy Strip', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1d1a3a"/><path d="M12 12c0-3 3-4.6 5.6-3M12 12c0 3-3 4.6-5.6 3M12 12c3 0 4.6 3 3 5.6M12 12c-3 0-4.6-3-3-5.6" fill="none" stroke="#b99bff" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="1.9" fill="#fff8d0"/><circle cx="5.2" cy="6.8" r=".7" fill="#fff"/><circle cx="18.6" cy="17.2" r=".7" fill="#fff"/><circle cx="18" cy="5.5" r=".5" fill="#fff"/></svg>', 1.2e24, 3e12],
+    ['hole', 'Black Hole Casino', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.5" ry="4.3" fill="none" stroke="#f7a531" stroke-width="2.2"/><circle cx="12" cy="12" r="5.4" fill="#09090c" stroke="#ffd45e" stroke-width="1"/><path d="M1.6 12.4a10.5 4.3 0 0 0 20.8 0" fill="none" stroke="#ffd45e" stroke-width="1.6"/></svg>', 1.2e27, 3e13],
+    ['multi', 'Multiverse Casino', '<svg viewBox="0 0 24 24" class="gi-s" aria-hidden="true"><circle cx="9" cy="9.5" r="5.6" fill="#e8403f" opacity=".88"/><circle cx="15" cy="9.5" r="5.6" fill="#5fd4e0" opacity=".85"/><circle cx="12" cy="14.6" r="5.6" fill="#f2c14e" opacity=".85"/><circle cx="12" cy="11.2" r="1.4" fill="#fff"/></svg>', 1.2e30, 3e14],
   ].map(([id, n, e, c, p], i) => ({ id, n, e, c, p, i }));
   const GROW = 1.15;
   // owning this many of one kind doubles what each of them makes
   const MILESTONES = [25, 50, 100, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 900, 1000];
-  const OFFLINE_CAP = 12 * 3600;          // seconds of offline earnings, at most
-  const STAR_BONUS = 0.04;                // each adds 4% to everything
+  const OFFLINE_CAP = 12 * 3600;          // seconds of offline earnings, at most (Night Shift adds more)
+  const STAR_BONUS = 0.04;                // each star ever earned adds 4% to everything (spending them doesn't take it away)
+
+  /* -------------------------------- star shop -------------------------------- */
+  // permanent perks bought with stars: [id, name, what each level does, star cost of each level, needs]
+  const SHOP = [
+    ['wheel', 'Prize Wheel', ['A free spin of the Prize Wheel every 30 minutes'], [10]],
+    ['head', 'Head Start', ['Start every run with 10 Card Tables and 10 Slot Machines', 'Start with 25 of each of the first 5 tables', 'Start with 50 of each of the first 8 tables'], [5, 300, 20000]],
+    ['hands', 'Golden Hands', ['Each deal earns another 2% of your chips per second'], [15, 800, 50000], null, 3],
+    ['night', 'Night Shift', ['Earn while away for up to 24 hours', 'Earn while away for up to 48 hours'], [25, 2500]],
+    ['charm', 'Lucky Stars', ['Lucky chips show up 25% more often'], [30, 1500, 80000], null, 3],
+    ['spin', 'Faster Wheel', ['The wheel is ready every 20 minutes', 'The wheel is ready every 12 minutes'], [80, 6000], 'wheel'],
+    ['keep', 'Old Habits', ['Keep your Dealing and Luck upgrades when you sell'], [60]],
+    ['boss', 'Pit Boss', ['A pit boss buys the best-value tables for you while the game is open'], [120]],
+    ['clerk', 'Floor Manager', ['Also buys upgrades for you as soon as you can afford them'], [400], 'boss'],
+    ['honor', 'Hall of Fame', ['Each trophy adds 2% instead of 1%'], [700]],
+    ['limit', 'High Limits', ['Everything makes twice as much'], [], null, 999],
+  ].map(([id, n, d, cost, need, max]) => ({ id, n, d, cost, need, max: max || cost.length }));
+  // High Limits never runs out: each level costs more than the last
+  const LIMIT_BASE = 2000, LIMIT_GROW = 10;
+  SHOP.find(x => x.id === 'limit').costFn = lv => Math.round(LIMIT_BASE * Math.pow(LIMIT_GROW, lv));
+  const SHOP_BY = Object.fromEntries(SHOP.map(x => [x.id, x]));
+
+  /* -------------------------------- prize wheel -------------------------------- */
+  // [id, label, weight, color]
+  const WHEEL = [
+    ['jack', 'Jackpot', 24, '#f2c14e'], ['hot', 'Hot Streak', 20, '#e8403f'], ['fever', "Dealer's Fever", 16, '#b99bff'],
+    ['free', 'Free Tables', 14, '#36d36a'], ['rain', 'Lucky Rain', 10, '#5fd4e0'], ['dust', 'Star Dust', 9, '#ffffff'], ['mega', 'Mega Jackpot', 7, '#f7a531'],
+  ].map(([id, n, w, c]) => ({ id, n, w, c }));
 
   /* --------------------------------- upgrades --------------------------------- */
   const UPG = [];
   const GEN_UP = [   // [owned needed, cost × base cost, name ideas per kind]
     [1, 10], [5, 50], [25, 500], [50, 5e4], [100, 5e6], [150, 5e8], [200, 5e10], [250, 5e13], [300, 5e16], [350, 5e19], [400, 5e22], [450, 5e25], [500, 5e28],
+    [550, 5e31], [600, 5e34], [650, 5e37], [700, 5e40], [750, 5e43], [800, 5e46], [850, 5e49], [900, 5e52], [950, 5e55], [1000, 5e58],
   ];
+  for (let n = 1050; n <= 2000; n += 50) GEN_UP.push([n, 5e58 * Math.pow(1000, (n - 1000) / 50)]);
+  const ROMAN = k => [['M', 1000], ['CM', 900], ['D', 500], ['CD', 400], ['C', 100], ['XC', 90], ['L', 50], ['XL', 40], ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]].reduce((s, [r, v]) => { while (k >= v) { s += r; k -= v; } return s; }, '');
+  const SHORT = { table: 'Tables', slots: 'Slots', black: 'Pits', roul: 'Wheels', poker: 'Poker Rooms', craps: 'Dice', vip: 'Lounges', high: 'Suites', roof: 'Rooftops', boat: 'Fleets', moon: 'Moons',
+    mars: 'Resorts', orbit: 'Stations', sun: 'Palaces', galaxy: 'Strips', hole: 'Holes', multi: 'Worlds' };
+  const TIER_WORD = ['Platinum', 'Diamond', 'Ruby', 'Emerald', 'Mythic', 'Legendary', 'Celestial', 'Eternal', 'Ultimate', 'Omega'];
   const GEN_NAMES = {
     table: ['Felt Tops', 'Sharp Dealers', 'Weighted Chairs', 'Marked Cards', 'Silk Gloves', 'Mirrored Ceilings', 'Golden Decks', 'Card Cannons', 'Quantum Shuffle', 'Card Factory', 'Dealer Academy', 'Infinite Felt', 'Table Dimension'],
     slots: ['Shinier Buttons', 'Louder Bells', 'Bigger Levers', 'Free Spin Trap', 'Jackpot Lights', 'Hypno Reels', 'Diamond Cherries', 'Infinite Reels', 'Slot Singularity', 'Slot Skyscraper', 'Neon Overdrive', 'Reel Galaxy', 'Slot Multiverse'],
@@ -301,16 +373,23 @@ const Idle = (() => {
     high: ['Whale Watching', 'Private Jets', 'Suite Upgrades', 'Unlimited Credit', 'Penthouse Games', 'Gold Plating', 'Island Getaways', 'Billionaire Club', 'Infinite Bankroll', 'Whale Kingdom', 'Golden Island', 'Infinite Credit', 'Highest Roller'],
     roof: ['Sky Bar', 'Helipad', 'Fireworks', 'Glass Floor', 'Laser Show', 'Cloud Tables', 'Weather Control', 'Orbital View', 'Sky Kingdom', 'Cloud Kingdom', 'Stratosphere Bar', 'Aurora Tables', 'Sky Empire II'],
     boat: ['Ocean Views', 'Bigger Hull', 'Captain Croupier', 'Island Hopping', 'Submarine Room', 'Pirate Nights', 'Mega Yacht', 'Floating City', 'Sea Empire', 'Casino Fleet', 'Ocean Kingdom', 'Atlantis Tables', 'Seven Seas Empire'],
-    moon: ['Low-G Dice', 'Crater Lounge', 'Rocket Valet', 'Earthrise Bar', 'Lunar Slots', 'Space Whales', 'Dark Side VIP', 'Mars Expansion', 'Galactic House', 'Moon Base Alpha', 'Lunar Empire', 'Solar Casino', 'Cosmic House'],
+    moon: ['Low-G Dice', 'Crater Lounge', 'Rocket Valet', 'Earthrise Bar', 'Lunar Slots', 'Space Whales', 'Dark Side VIP', 'Moon Expansion', 'Lunar Penthouse', 'Moon Base Alpha', 'Lunar Empire', 'Crater Kingdom', 'Moon House'],
+    mars: ['Red Dust Dice', 'Dome Lounges', 'Rover Valets', 'Olympus Tables', 'Thin-Air Slots', 'Martian Whales', 'Canal Cruises', 'Terraform Fund', 'Red Planet Strip', 'Phobos Penthouse', 'Mars Megaplex', 'Crimson Empire', 'Planet Casino'],
+    orbit: ['Zero-G Chips', 'Airlock Bar', 'Docking Fees', 'Spacewalk Slots', 'Orbital Poker', 'Satellite Ads', 'Ring Expansion', 'Gravity Spa', 'Station Network', 'Orbital Ring', 'Star Dock', 'Sky Harbor', 'Station Empire'],
+    sun: ['Sunroof Tables', 'Solar Panels', 'Flare Shows', 'Golden Hour', 'Sunspot Slots', 'Corona Club', 'Dyson Bar', 'Fusion Fund', 'Solar Empire', 'Sun Kingdom', 'Daylight Forever', 'Solar Wind', 'Star Forge'],
+    galaxy: ['Starlight Signs', 'Nebula Lounge', 'Comet Shuttles', 'Spiral Strip', 'Milky Way Bar', 'Pulsar Slots', 'Quasar Room', 'Galactic Rake', 'Cosmic Whales', 'Galaxy Kingdom', 'Star Cluster', 'Galactic Core', 'Universe Strip'],
+    hole: ['Event Horizon', 'Gravity Wells', 'Time Dilation', 'Spaghetti Slots', 'Singularity Bar', 'Hawking Payouts', 'Dark Matter', 'Warp Tables', 'Infinite Pull', 'Wormhole Bar', 'Accretion Disk', 'Hole in One', 'The Void Room'],
+    multi: ['Parallel Tables', 'Alt-You Dealers', 'Infinite Lobbies', 'Mirror Worlds', 'Timeline Slots', 'Every Outcome', 'Quantum Whales', 'Reality Rake', 'Omniverse Bar', 'All Worlds', 'Dimension Hop', 'Infinite Houses', 'The House of All'],
   };
   for (const g of GENS) {
-    GEN_UP.forEach(([need, k], t) => UPG.push({ id: `${g.id}${t}`, kind: 'gen', gen: g.i, need, cost: g.c * k, mult: 2, n: GEN_NAMES[g.id][t], d: `${g.n}s make twice as much` }));
+    GEN_UP.forEach(([need, k], t) => UPG.push({ id: `${g.id}${t}`, kind: 'gen', gen: g.i, need, cost: g.c * k, mult: 2, n: GEN_NAMES[g.id][t] || (TIER_WORD[t - 13] ? `${TIER_WORD[t - 13]} ${SHORT[g.id]}` : `Omega ${SHORT[g.id]} ${ROMAN(t - 21)}`), d: `${g.n}s make twice as much` }));
   }
-  const ALL = [['Neon Signs', 5e4], ['Free Drinks', 5e6], ['Valet Parking', 5e8], ['Loyalty Cards', 5e10], ['Celebrity Guests', 5e12], ['Fireworks Show', 5e14], ['Casino Theme Song', 5e16], ['Your Face on Money', 5e18], ['Casino Holiday', 5e20], ['Own the Strip', 5e22], ['Buy the City', 5e24], ['Print Your Own Chips', 5e26], ['Casino Planet', 5e28], ['Casino Galaxy', 5e30], ['The House Always Wins', 5e33]];
+  const ALL = [['Neon Signs', 5e4], ['Free Drinks', 5e6], ['Valet Parking', 5e8], ['Loyalty Cards', 5e10], ['Celebrity Guests', 5e12], ['Fireworks Show', 5e14], ['Casino Theme Song', 5e16], ['Your Face on Money', 5e18], ['Casino Holiday', 5e20], ['Own the Strip', 5e22], ['Buy the City', 5e24], ['Print Your Own Chips', 5e26], ['Casino Planet', 5e28], ['Casino Galaxy', 5e30], ['The House Always Wins', 5e33],
+    ['Casino Universe', 5e36], ['Cosmic Jackpot', 5e39], ['Bank of the Stars', 5e42], ['Own Every Casino', 5e45], ['The Final Table', 5e48], ['Beyond the House', 5e52], ['Infinite Edge', 5e56], ['Endless Night', 5e60], ['Last Call', 5e65], ['The Edge of Everything', 5e70]];
   ALL.forEach(([n, c], k) => UPG.push({ id: `all${k}`, kind: 'all', cost: c, mult: 1.5, n, d: 'Everything makes 50% more' }));
-  const CLICK = [['Quick Hands', 100, 'x', 2], ['Steady Hands', 600, 'x', 2], ['Card Sharp', 2e4, 'pct', 0.01], ['Card Counter', 2e6, 'pct', 0.01], ['Sleight of Hand', 2e8, 'pct', 0.01], ['Golden Fingers', 2e10, 'pct', 0.01], ['Dealer of Legends', 2e12, 'pct', 0.01], ['The Hand of Fate', 2e14, 'pct', 0.01]];
+  const CLICK = [['Quick Hands', 100, 'x', 2], ['Steady Hands', 600, 'x', 2], ['Card Sharp', 2e4, 'pct', 0.01], ['Card Counter', 2e6, 'pct', 0.01], ['Sleight of Hand', 2e8, 'pct', 0.01], ['Golden Fingers', 2e10, 'pct', 0.01], ['Dealer of Legends', 2e12, 'pct', 0.01], ['The Hand of Fate', 2e14, 'pct', 0.01], ['Thousand Hands', 2e18, 'pct', 0.01], ['Hands of a God', 2e24, 'pct', 0.01]];
   CLICK.forEach(([n, c, how, v], k) => UPG.push({ id: `clk${k}`, kind: 'click', cost: c, how, v, n, d: how === 'x' ? 'Dealing a hand earns twice as much' : 'Each deal also earns 1% of your chips per second' }));
-  const LUCK = [['Lucky Charm', 7.7e4, 'often', 'Lucky chips show up 30% more often'], ['Horseshoe', 7.7e6, 'long', 'Hot Streaks last twice as long'], ['Four-Leaf Clover', 7.7e8, 'stay', 'Lucky chips stay on screen twice as long'], ['Rabbit Foot', 7.7e10, 'often', 'Lucky chips show up 30% more often'], ['Shooting Star', 7.7e12, 'big', 'Jackpots pay twice as much']];
+  const LUCK = [['Lucky Charm', 7.7e4, 'often', 'Lucky chips show up 30% more often'], ['Horseshoe', 7.7e6, 'long', 'Hot Streaks last twice as long'], ['Four-Leaf Clover', 7.7e8, 'stay', 'Lucky chips stay on screen twice as long'], ['Rabbit Foot', 7.7e10, 'often', 'Lucky chips show up 30% more often'], ['Shooting Star', 7.7e12, 'big', 'Jackpots pay twice as much'], ['Hot Hands', 7.7e15, 'fever', "Dealer's Fever lasts twice as long"], ['Wishbone', 7.7e18, 'often', 'Lucky chips show up 30% more often'], ['Lucky Seven', 7.7e22, 'big', 'Jackpots pay twice as much']];
   LUCK.forEach(([n, c, how, d], k) => UPG.push({ id: `luck${k}`, kind: 'luck', cost: c, how, n, d }));
   UPG.sort((a, b) => a.cost - b.cost);
   const UPG_BY = Object.fromEntries(UPG.map(u => [u.id, u]));
@@ -318,12 +397,19 @@ const Idle = (() => {
   /* ------------------------------- achievements ------------------------------- */
   const ACH = [];
   for (const g of GENS) for (const [n, tag] of [[1, 'First'], [50, 'Fifty'], [100, 'A hundred'], [200, 'Two hundred']]) ACH.push({ id: `own_${g.id}_${n}`, n: `${tag} ${g.n.toLowerCase()}${n > 1 ? 's' : ''}`, d: `Own ${n} ${g.n}${n > 1 ? 's' : ''}`, t: S => S.owned[g.i] >= n });
-  for (const [v, n] of [[1e3, 'Pocket Change'], [1e6, 'Millionaire'], [1e9, 'Billionaire'], [1e12, 'Trillionaire'], [1e15, 'Quadrillionaire'], [1e18, 'Beyond Money'], [1e21, 'Economy Breaker']]) ACH.push({ id: `earn_${v}`, n, d: `Earn ${fmt(v)} chips in total`, t: S => S.earnedAll >= v });
+  for (const [v, n] of [[1e3, 'Pocket Change'], [1e6, 'Millionaire'], [1e9, 'Billionaire'], [1e12, 'Trillionaire'], [1e15, 'Quadrillionaire'], [1e18, 'Beyond Money'], [1e21, 'Economy Breaker'],
+    [1e24, 'Planet Money'], [1e27, 'Solar Savings'], [1e30, 'Galactic Wallet'], [1e36, 'Number Muncher'], [1e42, 'Galaxy Brain'], [1e50, 'Beyond Counting'], [1e60, 'The Bank of Everything'], [1e75, 'House of Infinity']]) ACH.push({ id: `earn_${v}`, n, d: `Earn ${fmt(v)} chips in total`, t: S => S.earnedAll >= v });
   for (const [v, n] of [[10, 'Warm Up'], [100, 'Fast Fingers'], [1000, 'Dealing Machine'], [10000, 'Carpal Tunnel']]) ACH.push({ id: `clk_${v}`, n, d: `Deal ${v.toLocaleString('en')} hands by hand`, t: S => S.clicks >= v });
   for (const [v, n] of [[1, 'Feeling Lucky'], [10, 'Lucky Streak'], [50, 'Lady Luck'], [200, 'Luck Is A Skill']]) ACH.push({ id: `luck_${v}`, n, d: `Catch ${v} lucky chip${v > 1 ? 's' : ''}`, t: S => S.lucky >= v });
   for (const [v, n] of [[1, 'Under New Management'], [5, 'Serial Entrepreneur'], [20, 'Casino Flipper']]) ACH.push({ id: `pre_${v}`, n, d: `Sell your casino ${v} time${v > 1 ? 's' : ''}`, t: S => S.prestiges >= v });
-  for (const [v, n] of [[10, 'Shopper'], [40, 'Big Spender'], [100, 'Completionist?']]) ACH.push({ id: `upg_${v}`, n, d: `Buy ${v} upgrades in one run`, t: S => S.upg.length >= v });
-  const ACH_BONUS = 0.01;                  // each achievement adds 1%
+  for (const [v, n] of [[10, 'Shopper'], [40, 'Big Spender'], [100, 'Completionist?'], [200, 'Upgrade Addict']]) ACH.push({ id: `upg_${v}`, n, d: `Buy ${v} upgrades in one run`, t: S => S.upg.length >= v });
+  for (const [v, n] of [[100, 'Rising Star'], [10000, 'Superstar'], [1e6, 'Constellation'], [1e9, 'Supernova']]) ACH.push({ id: `star_${v}`, n, d: `Earn ${fmt(v)} stars in total`, t: S => S.stars >= v });
+  for (const [v, n] of [[1, 'Spin to Win'], [25, 'Wheel Regular'], [100, 'Dizzy']]) ACH.push({ id: `spin_${v}`, n, d: `Spin the Prize Wheel ${v} time${v > 1 ? 's' : ''}`, t: S => S.spins >= v });
+  for (const [v, n] of [[1, 'Window Shopping'], [10, 'Star Spender'], [25, 'Fully Staffed']]) ACH.push({ id: `perk_${v}`, n, d: `Buy ${v} Star Shop perk${v > 1 ? 's' : ''}`, t: S => perkCount(S) >= v });
+  for (const [v, n] of [[50, 'Fever Pitch'], [500, 'Feverish']]) ACH.push({ id: `fev_${v}`, n, d: `Deal ${v} hands during Dealer's Fever`, t: S => S.feverDeals >= v });
+  ACH.push({ id: 'all_17', n: 'Own the Universe', d: 'Own at least one of every casino', t: S => S.owned.every(n => n > 0) });
+  const ACH_BONUS = 0.01;                  // each achievement adds 1% (2% with Hall of Fame)
+  function perkCount(S) { let k = 0; for (const id in S.perks) k += S.perks[id]; return k; }
 
   /* ---------------------------------- state ---------------------------------- */
   function fresh(keep) {
@@ -331,6 +417,7 @@ const Idle = (() => {
       v: 1, chips: 0, earnedRun: 0, earnedAll: 0, clicks: 0, lucky: 0, prestiges: 0, stars: 0,
       owned: GENS.map(() => 0), upg: [], ach: [], frenzyUntil: 0, last: Date.now(), started: Date.now(), runStarted: Date.now(),
       best: 0, playSec: 0, buy: '1', sound: true, music: false, seen: 0,
+      spent: 0, dust: 0, perks: {}, spins: 0, wheelAt: 0, feverUntil: 0, feverDeals: 0, autoT: true, autoU: true,
     }, keep || {});
   }
   function load(o) {
@@ -340,18 +427,40 @@ const Idle = (() => {
     S.owned = GENS.map((g, i) => Math.max(0, Math.floor(+((o.owned || [])[i]) || 0)));
     S.upg = (Array.isArray(o.upg) ? o.upg : []).filter(id => UPG_BY[id]);
     S.ach = (Array.isArray(o.ach) ? o.ach : []).filter(id => ACH.some(a => a.id === id));
-    for (const k of ['chips', 'earnedRun', 'earnedAll', 'stars']) if (!isFinite(S[k]) || S[k] < 0) S[k] = 0;
+    for (const k of ['chips', 'earnedRun', 'earnedAll', 'stars', 'spent', 'dust']) if (!isFinite(S[k]) || S[k] < 0) S[k] = 0;
+    const pk = o.perks && typeof o.perks === 'object' ? o.perks : {};
+    S.perks = {};
+    for (const x of SHOP) { const lv = Math.floor(+pk[x.id] || 0); if (lv > 0) S.perks[x.id] = Math.min(lv, x.max); }
+    // saves from before the new star formula: stars earned then are kept, and the new formula tops them up when you next sell
+    if (S.spent > S.stars) S.spent = S.stars;
     return S;
   }
 
   /* --------------------------------- numbers --------------------------------- */
-  const has = (S, id) => S.upg.indexOf(id) >= 0;
+  // owned upgrades, looked up through a set that's rebuilt whenever the list changes
+  const has = (S, id) => {
+    if (S._hsA !== S.upg || S._hsN !== S.upg.length) Object.defineProperties(S, { _hs: { value: new Set(S.upg), writable: true, configurable: true }, _hsA: { value: S.upg, writable: true, configurable: true }, _hsN: { value: S.upg.length, writable: true, configurable: true } });
+    return S._hs.has(id);
+  };
   // past the list, every 100 more keeps doubling: milestones never run out
-  function milestones(n) { let k = 0; for (const m of MILESTONES) if (n >= m) k++; if (n >= 1100) k += Math.floor((n - 1000) / 100); return k; }
-  function nextMilestone(n) { for (const m of MILESTONES) if (n < m) return m; return Math.floor(n / 100) * 100 + 100; }
+  // doubles at 25, 50, then every 50 up to MS_FROM, then every MS_STEP forever
+  const MS_FROM = 300, MS_STEP = 25;
+  function milestones(n) {
+    if (n < 25) return 0;
+    if (n < 50) return 1;
+    if (n <= MS_FROM) return 1 + Math.floor(n / 50);
+    return 1 + MS_FROM / 50 + Math.floor((n - MS_FROM) / MS_STEP);
+  }
+  function nextMilestone(n) {
+    if (n < 25) return 25;
+    if (n < MS_FROM) return Math.floor(n / 50) * 50 + 50;
+    return MS_FROM + (Math.floor((n - MS_FROM) / MS_STEP) + 1) * MS_STEP;
+  }
+  const perk = (S, id) => S.perks[id] || 0;
   function globalMult(S) {
     let m = 1 + S.stars * STAR_BONUS;
-    m *= 1 + S.ach.length * ACH_BONUS;
+    m *= 1 + S.ach.length * ACH_BONUS * (perk(S, 'honor') ? 2 : 1);
+    m *= Math.pow(2, perk(S, 'limit'));
     for (const id of S.upg) { const u = UPG_BY[id]; if (u.kind === 'all') m *= u.mult; }
     return m;
   }
@@ -361,20 +470,45 @@ const Idle = (() => {
     return m;
   }
   const frenzy = (S, now) => (S.frenzyUntil > (now || Date.now()) ? 7 : 1);
+  const FEVER = 77;
+  const fever = (S, now) => (S.feverUntil > (now || Date.now()) ? FEVER : 1);
   function genRate(S, i, gm) { return GENS[i].p * S.owned[i] * genMult(S, i) * (gm == null ? globalMult(S) : gm); }
   function baseCps(S) { const gm = globalMult(S); let t = 0; for (let i = 0; i < GENS.length; i++) t += genRate(S, i, gm); return t; }
   function cps(S, now) { return baseCps(S) * frenzy(S, now); }
-  function clickValue(S, now) {
-    let x = 1, pct = 0;
-    for (const id of S.upg) { const u = UPG_BY[id]; if (u.kind === 'click') { if (u.how === 'x') x *= u.v; else pct += u.v; } }
-    return (x + pct * baseCps(S)) * globalMult(S) * frenzy(S, now);
+  // a deal: a few chips (times your bonuses) plus a share of your income. Income already has every bonus in it,
+  // so the share isn't multiplied again (it used to be, which made one deal worth minutes of income late on)
+  function clickPct(S) {
+    let pct = 0.02 * perk(S, 'hands');
+    for (const id of S.upg) { const u = UPG_BY[id]; if (u.kind === 'click' && u.how === 'pct') pct += u.v; }
+    return pct;
   }
-  const unitCost = (S, i) => GENS[i].c * Math.pow(GROW, S.owned[i]);
-  function costN(S, i, n) { const c0 = unitCost(S, i); return n <= 0 ? 0 : c0 * (Math.pow(GROW, n) - 1) / (GROW - 1); }
+  function clickValue(S, now) {
+    let x = 1;
+    for (const id of S.upg) { const u = UPG_BY[id]; if (u.kind === 'click' && u.how === 'x') x *= u.v; }
+    return (x * globalMult(S) + clickPct(S) * baseCps(S)) * frenzy(S, now) * fever(S, now);
+  }
+  // prices: each one costs 15% more than the last, and past BULK owned the rise slows to GROW2 (bulk pricing),
+  // so the big casinos keep growing late in the game
+  const BULK = 300, GROW2 = 1.07;
+  const priceAt = (i, n) => GENS[i].c * (n <= BULK ? Math.pow(GROW, n) : Math.pow(GROW, BULK) * Math.pow(GROW2, n - BULK));
+  const unitCost = (S, i) => priceAt(i, S.owned[i]);
+  // the sum of n prices starting at k owned
+  function sumFrom(i, k, n) {
+    if (n <= 0) return 0;
+    let t = 0;
+    if (k < BULK) { const m = Math.min(n, BULK - k); t += priceAt(i, k) * (Math.pow(GROW, m) - 1) / (GROW - 1); k += m; n -= m; }
+    if (n > 0) t += priceAt(i, k) * (Math.pow(GROW2, n) - 1) / (GROW2 - 1);
+    return t;
+  }
+  function costN(S, i, n) { return sumFrom(i, S.owned[i], n); }
   function maxN(S, i, chips) {
-    const c0 = unitCost(S, i), have = chips == null ? S.chips : chips;
-    if (have < c0) return 0;
-    return Math.max(1, Math.floor(Math.log(have * (GROW - 1) / c0 + 1) / Math.log(GROW)));
+    const have = chips == null ? S.chips : chips, k = S.owned[i];
+    if (have < priceAt(i, k)) return 0;
+    let lo = 1, hi = 1;
+    while (sumFrom(i, k, hi * 2) <= have && hi < 1e6) hi *= 2;
+    hi *= 2;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (sumFrom(i, k, mid) <= have) lo = mid; else hi = mid; }
+    return lo;
   }
   // how many to buy for the current buy mode ('1', '10', '100', 'next', 'max')
   function buyCount(S, i, mode) {
@@ -404,7 +538,7 @@ const Idle = (() => {
     S.chips -= u.cost; S.upg.push(id);
     return true;
   }
-  function deal(S, now) { const v = clickValue(S, now); earn(S, v); S.clicks++; return v; }
+  function deal(S, now) { const v = clickValue(S, now); earn(S, v); S.clicks++; if (fever(S, now) > 1) S.feverDeals++; return v; }
   function tick(S, dt, now) {
     const c = cps(S, now);
     earn(S, c * dt);
@@ -413,12 +547,18 @@ const Idle = (() => {
   }
   function luckCount(S, how) { return S.upg.filter(id => UPG_BY[id].kind === 'luck' && UPG_BY[id].how === how).length; }
   // seconds until the next lucky chip, and how long it stays
-  function luckyGap(S) { return (70 + Math.random() * 110) / Math.pow(1.3, luckCount(S, 'often')); }
+  function luckyGap(S) { return (70 + Math.random() * 110) / Math.pow(1.3, luckCount(S, 'often')) / Math.pow(1.25, perk(S, 'charm')); }
   function luckyStay(S) { return 11 * Math.pow(2, luckCount(S, 'stay')); }
   function catchLucky(S, now) {
     now = now || Date.now();
     S.lucky++;
-    if (Math.random() < 0.55) {
+    const r = Math.random();
+    if (r < 0.14) { // Dealer's Fever: every deal is worth 77 times as much for a few seconds
+      const sec = 13 * Math.pow(2, luckCount(S, 'fever'));
+      S.feverUntil = Math.max(S.feverUntil, now) + sec * 1000;
+      return { kind: 'fever', sec };
+    }
+    if (r < 0.6) {
       const sec = 30 * Math.pow(2, luckCount(S, 'long'));
       S.frenzyUntil = Math.max(S.frenzyUntil, now) + sec * 1000;
       return { kind: 'frenzy', sec };
@@ -429,14 +569,15 @@ const Idle = (() => {
     earn(S, amt);
     return { kind: 'jackpot', amt };
   }
+  const offlineCap = S => OFFLINE_CAP * [1, 2, 4][perk(S, 'night')];
   function offline(S, now) {
     now = now || Date.now();
-    const away = Math.max(0, (now - S.last) / 1000), sec = Math.min(OFFLINE_CAP, away);
+    const cap = offlineCap(S), away = Math.max(0, (now - S.last) / 1000), sec = Math.min(cap, away);
     S.last = now;
     if (sec < 30) return null;
     const amt = baseCps(S) * sec;
     earn(S, amt);
-    return { sec, away, amt, capped: away > OFFLINE_CAP };
+    return { sec, away, amt, capped: away > cap, cap };
   }
   function newAch(S) {
     const got = [];
@@ -444,18 +585,94 @@ const Idle = (() => {
     return got;
   }
 
+  /* -------------------------------- star shop -------------------------------- */
+  const starsLeft = S => Math.max(0, S.stars - S.spent);
+  const shopCost = (x, lv) => (x.costFn ? x.costFn(lv) : x.cost[Math.min(lv, x.cost.length - 1)]);
+  function shopState(S, id) {
+    const x = SHOP_BY[id], lv = perk(S, id);
+    if (lv >= x.max) return 'max';
+    if (x.need && !perk(S, x.need)) return 'locked';
+    return starsLeft(S) >= shopCost(x, lv) ? 'can' : 'short';
+  }
+  // what the cards start with each run (Head Start)
+  const HEAD = [[0, 0], [10, 2], [25, 5], [50, 8]];
+  function applyHead(S) { const [n, k] = HEAD[perk(S, 'head')]; for (let i = 0; i < k; i++) S.owned[i] = Math.max(S.owned[i], n); }
+  function buyShop(S, id) {
+    const x = SHOP_BY[id];
+    if (!x || shopState(S, id) !== 'can') return false;
+    S.spent += shopCost(x, perk(S, id));
+    S.perks[id] = perk(S, id) + 1;
+    if (id === 'head') applyHead(S);          // the tables show up right away too
+    if (id === 'wheel') S.wheelAt = 0;        // first spin is ready now
+    return true;
+  }
+
+  /* -------------------------------- prize wheel -------------------------------- */
+  const wheelCooldown = S => [30, 20, 12][perk(S, 'spin')] * 60000;
+  const wheelReady = (S, now) => perk(S, 'wheel') > 0 && (now || Date.now()) >= S.wheelAt;
+  function newestGen(S) { let hi = 0; S.owned.forEach((n, i) => { if (n > 0) hi = i; }); return hi; }
+  function spinWheel(S, now, pick) {
+    now = now || Date.now();
+    if (!wheelReady(S, now)) return null;
+    S.wheelAt = now + wheelCooldown(S);
+    S.spins++;
+    let k = pick;
+    if (k == null) { let r = Math.random() * WHEEL.reduce((a, w) => a + w.w, 0); k = 0; while (r >= WHEEL[k].w) { r -= WHEEL[k].w; k++; } }
+    const w = WHEEL[k], b = baseCps(S), res = { k, id: w.id, n: w.n };
+    if (w.id === 'jack') { res.amt = Math.max(500, b * 1200); earn(S, res.amt); res.text = `${fmt(res.amt)} chips (20 minutes of income)`; }
+    else if (w.id === 'mega') { res.amt = Math.max(5000, b * 7200); earn(S, res.amt); res.text = `${fmt(res.amt)} chips (2 hours of income)`; }
+    else if (w.id === 'hot') { S.frenzyUntil = Math.max(S.frenzyUntil, now) + 77000; res.text = 'Everything makes ×7 for 77 seconds'; }
+    else if (w.id === 'fever') { S.feverUntil = Math.max(S.feverUntil, now) + 20000; res.text = `Every deal is worth ×${FEVER} for 20 seconds. Deal fast!`; }
+    else if (w.id === 'free') { const g = newestGen(S), n = Math.max(5, Math.floor(S.owned[g] * 0.1)); S.owned[g] += n; res.text = `${n} free ${GENS[g].n}${n > 1 ? 's' : ''}`; }
+    else if (w.id === 'rain') { res.rain = 3; res.text = 'Three lucky chips, quick!'; }
+    else if (w.id === 'dust') { const add = Math.max(1, Math.floor(S.stars * 0.01)); S.stars += add; S.dust += add; res.add = add; res.text = `+${fmt(add, 0)} star${add > 1 ? 's' : ''}, free`; }
+    return res;
+  }
+
+  /* -------------------------- pit boss & floor manager -------------------------- */
+  // what's worth buying: cost per extra chip/sec, plus the wait if you can't afford it yet
+  function bestTable(S, now) {
+    const cp = cps(S, now) || 1;
+    let best = -1, bestScore = Infinity;
+    for (let i = 0; i < GENS.length; i++) {
+      if (i > 0 && S.owned[i - 1] === 0 && S.owned[i] === 0) break;
+      const c = unitCost(S, i), before = genRate(S, i);
+      S.owned[i]++; const gain = genRate(S, i) - before; S.owned[i]--;
+      const score = c / Math.max(gain, 1e-300) + Math.max(0, c - S.chips) / cp;
+      if (score < bestScore) { bestScore = score; best = i; }
+    }
+    return best;
+  }
+  function autoBuy(S, now) {
+    let bought = 0;
+    if (perk(S, 'clerk') && S.autoU) for (const u of UPG) if (upgVisible(S, u) && S.chips >= u.cost && buyUpg(S, u.id)) bought++;
+    if (perk(S, 'boss') && S.autoT) {
+      for (let guard = 0; guard < 60; guard++) {
+        const i = bestTable(S, now);
+        if (i < 0 || !buyGen(S, i, 1)) break;
+        bought++;
+      }
+    }
+    return bought;
+  }
+
   /* --------------------------------- prestige --------------------------------- */
-  // stars you've earned in total, from everything you've ever made
-  // grows with the number of digits you've earned, so selling keeps paying off without running away:
-  // 1B → 10, 1T → 160, 1Qa → 490, 1Qi → 1,000
-  const starsFor = all => (all < 1e9 ? 0 : Math.floor(10 * Math.pow(Math.log10(all / 1e8), 2)));
-  const pendingStars = S => Math.max(0, starsFor(S.earnedAll) - S.stars);
+  // stars you've earned by selling, from everything you've ever made: the cube root of it, so every
+  // ×1000 in lifetime chips gives ×10 stars. 1B → 10, 1T → 100, 1Qa → 1,000, 1Sx → 100,000
+  const STAR_K = 10, STAR_A = 1 / 3;
+  const starsFor = all => (all < 1e9 ? 0 : Math.floor(STAR_K * Math.pow(all / 1e9, STAR_A)));
+  // stars from the wheel's Star Dust are a gift on top: they don't count against what selling gives
+  const pendingStars = S => Math.max(0, starsFor(S.earnedAll) - (S.stars - S.dust));
   function sell(S) {
     const add = pendingStars(S);
     if (add < 1) return 0;
-    const keep = { stars: S.stars + add, earnedAll: S.earnedAll, clicks: S.clicks, lucky: S.lucky, prestiges: S.prestiges + 1, ach: S.ach.slice(), started: S.started, best: S.best, playSec: S.playSec, buy: S.buy, sound: S.sound, music: S.music, seen: S.seen };
+    const keep = { stars: S.stars + add, earnedAll: S.earnedAll, clicks: S.clicks, lucky: S.lucky, prestiges: S.prestiges + 1, ach: S.ach.slice(), started: S.started, best: S.best, playSec: S.playSec, buy: S.buy, sound: S.sound, music: S.music, seen: S.seen,
+      spent: S.spent, dust: S.dust, perks: Object.assign({}, S.perks), spins: S.spins, wheelAt: S.wheelAt, feverDeals: S.feverDeals, autoT: S.autoT, autoU: S.autoU };
+    const kept = perk(S, 'keep') ? S.upg.filter(id => UPG_BY[id].kind === 'click' || UPG_BY[id].kind === 'luck') : [];
     Object.assign(S, fresh(keep));
+    S.upg = kept;
     S.chips = 15 * (1 + S.stars * STAR_BONUS);     // a small bankroll so a new run starts moving right away
+    applyHead(S);
     return add;
   }
 
@@ -478,19 +695,21 @@ const Idle = (() => {
     return `${s}s`;
   }
 
-  return { GENS, UPG, UPG_BY, ACH, MILESTONES, OFFLINE_CAP, STAR_BONUS, ACH_BONUS, fresh, load, has, milestones, nextMilestone, globalMult, genMult, genRate, baseCps, cps, clickValue, unitCost, costN, maxN, buyCount, buyGen, upgVisible, buyUpg, deal, tick, luckyGap, luckyStay, catchLucky, offline, newAch, starsFor, pendingStars, sell, fmt, fmtTime, earn, frenzy };
+  return { GENS, UPG, UPG_BY, ACH, MILESTONES, OFFLINE_CAP, STAR_BONUS, ACH_BONUS, SHOP, SHOP_BY, WHEEL, FEVER, fresh, load, has, perk, perkCount, milestones, nextMilestone, globalMult, genMult, genRate, baseCps, cps, clickPct, clickValue, unitCost, costN, maxN, buyCount, buyGen, upgVisible, buyUpg, deal, tick, luckyGap, luckyStay, catchLucky, offline, offlineCap, newAch,
+    starsLeft, shopCost, shopState, buyShop, applyHead, wheelCooldown, wheelReady, spinWheel, newestGen, bestTable, autoBuy, starsFor, pendingStars, sell, fmt, fmtTime, earn, frenzy, fever };
 })();
 if (typeof module !== 'undefined') module.exports = Idle;
+
 
 </script>
 <script>
 /* Version tag: when this copy was built, in your own time zone, shown on the home screen
    and in the menu, so you can tell whether the newest push has reached you yet.
-   build.py stamps 202611280406 (UTC, YYYYMMDDHHMM) and house-edge-version.json (the version file that
+   build.py stamps 202612161907 (UTC, YYYYMMDDHHMM) and house-edge-version.json (the version file that
    sits next to the page on the site). Every couple of minutes it checks that file and
    offers a reload when a newer version is live. */
 const BuildVer = (() => {
-  const B = '202611280406', FILE = 'house-edge-version.json';
+  const B = '202612161907', FILE = 'house-edge-version.json';
   const parse = b => { const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(String(b || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : null; };
   const fmt = d => d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const mine = parse(B);
@@ -518,6 +737,7 @@ const BuildVer = (() => {
   return { B, label, html: () => `<div class="mver" title="Build ${B}">${label()}${newHTML()}</div>` };
 })();
 window.BuildVer = BuildVer;
+
 
 </script>
 <script>
@@ -608,9 +828,9 @@ window.BuildVer = BuildVer;
       el.className = 'gen' + (mystery ? ' locked' : '');
       el.innerHTML = `<div class="ico"><span class="gi">${mystery ? Q_IC : g.e}</span><span class="own">0</span></div>
         <div class="info"><div class="nm">${mystery ? '???' : esc(g.n)}</div><div class="rt"></div><div class="bar"><i></i></div><div class="ms"></div></div>
-        <button class="buy" data-act="buy" data-i="${i}"><small></small><span></span></button>`;
+        <button class="buy" data-act="buy" data-i="${i}"><small></small><span></span><em></em></button>`;
       box.appendChild(el);
-      rows.push({ i, el, mystery, own: el.querySelector('.own'), rt: el.querySelector('.rt'), bar: el.querySelector('.bar i'), ms: el.querySelector('.ms'), buy: el.querySelector('.buy'), small: el.querySelector('.buy small'), cost: el.querySelector('.buy span') });
+      rows.push({ i, el, mystery, own: el.querySelector('.own'), rt: el.querySelector('.rt'), bar: el.querySelector('.bar i'), ms: el.querySelector('.ms'), buy: el.querySelector('.buy'), small: el.querySelector('.buy small'), cost: el.querySelector('.buy span'), gain: el.querySelector('.buy em') });
     }
   }
   function drawGens(total) {
@@ -634,13 +854,25 @@ window.BuildVer = BuildVer;
       const each = g.p * I.genMult(S, i) * gm * fz, all = each * own;
       if (r.mystery) r.rt.textContent = 'Keep growing to find out';
       else r.rt.innerHTML = own ? `Makes <b>${fmt(all)}/s</b>${total > 0 ? ` · ${Math.round(100 * all / total)}% of your income` : ''}` : `Each one makes <b>${fmt(each)}/s</b>`;
-      const nm = I.nextMilestone(own), prev = [0].concat(I.MILESTONES).filter(m => m <= own).pop() || Math.floor(own / 100) * 100;
+      const nm = I.nextMilestone(own), prev = own < 25 ? 0 : own < 50 ? 25 : own <= 300 ? Math.floor(own / 50) * 50 : 300 + Math.floor((own - 300) / 25) * 25;
       r.bar.style.width = Math.min(100, 100 * (own - prev) / Math.max(1, nm - prev)).toFixed(1) + '%';
       r.ms.textContent = `${nm - own} more to double it (at ${nm})`;
       r.small.textContent = `Buy ×${n}`;
       r.cost.textContent = fmt(cost);
+      // what buying adds to your income (milestones included)
+      if (!r.mystery) { const before = I.genRate(S, i, gm); S.owned[i] += n; const after = I.genRate(S, i, gm); S.owned[i] -= n; r.gain.textContent = '+' + fmt((after - before) * fz) + '/s'; }
+      else r.gain.textContent = '';
       r.buy.disabled = !can;
     }
+  }
+  function drawAuto() {
+    const b = I.perk(S, 'boss'), c = I.perk(S, 'clerk');
+    $('autoBar').classList.toggle('hidden', !b);
+    if (!b) return;
+    const key = `${b}${c}${S.autoT}${S.autoU}`;
+    if ($('autoBar').dataset.k === key) return;
+    $('autoBar').dataset.k = key;
+    $('autoBar').innerHTML = `<button class="${S.autoT ? 'on' : ''}" data-act="autot">Pit Boss buys tables: ${S.autoT ? 'On' : 'Off'}</button>` + (c ? `<button class="${S.autoU ? 'on' : ''}" data-act="autou">Floor Manager buys upgrades: ${S.autoU ? 'On' : 'Off'}</button>` : '');
   }
   function drawBuySeg() {
     $('buyseg').innerHTML = [['1', '×1'], ['10', '×10'], ['100', '×100'], ['next', 'Next ×2'], ['max', 'Max']].map(o => `<button class="${S.buy === o[0] ? 'on' : ''}" data-act="mode" data-v="${o[0]}">${o[1]}</button>`).join('');
@@ -667,6 +899,17 @@ window.BuildVer = BuildVer;
   }
 
   /* ---------------------------------- sell ---------------------------------- */
+  function drawShop() {
+    const left = I.starsLeft(S);
+    $('starShop').innerHTML = `<div class="card"><h2>${STAR_IC}Star Shop</h2><div class="left">You have <b style="color:var(--gold)">${fmt(left, 0)}</b> stars to spend. Spending them never lowers your star bonus.</div>` +
+      I.SHOP.map(x => {
+        const lv = I.perk(S, x.id), st = I.shopState(S, x.id), c = st === 'max' ? 0 : I.shopCost(x, lv);
+        const d = x.d[Math.min(lv, x.d.length - 1)];
+        const lvTxt = x.max > 1 ? `<small>${x.id === 'limit' ? `level ${lv}` : `${lv}/${x.max}`}</small>` : '';
+        const btn = st === 'max' ? 'Owned' : st === 'locked' ? `Needs ${esc(I.SHOP_BY[x.need].n)}` : `${STAR_IC}${fmt(c, 0)}`;
+        return `<div class="perk ${st}"><div class="pi"><div class="pn">${esc(x.n)}${lvTxt}</div><div class="pd">${esc(st === 'max' ? x.d[x.d.length - 1] : d)}${x.id === 'limit' && lv ? ` (now ×${fmt(Math.pow(2, lv))})` : ''}</div></div><button data-act="perk" data-id="${x.id}" ${st === 'can' ? '' : 'disabled'}>${btn}</button></div>`;
+      }).join('') + '</div>';
+  }
   function drawSell() {
     const pend = I.pendingStars(S), now = 1 + S.stars * I.STAR_BONUS, after = 1 + (S.stars + pend) * I.STAR_BONUS;
     const need = 1e9;
@@ -676,7 +919,7 @@ window.BuildVer = BuildVer;
     else if (after / now >= 2) hint = `<div class="hint">Good time to sell: it more than doubles your income.</div>`;
     else hint = `<div class="hint wait">Selling now gives ×${(after / now).toFixed(2)} income. Most people wait until it at least doubles.</div>`;
     $('sell').innerHTML = `<div class="card"><h2>${STAR_IC}Sell the casino</h2>
-      <p>Sell everything and start over with a better reputation. Each star adds ${Math.round(I.STAR_BONUS * 100)}% to everything you make, forever. Stars, trophies and stats stay. Chips, tables and upgrades reset.</p>
+      <p>Sell everything and start over with a better reputation. Each star adds ${Math.round(I.STAR_BONUS * 100)}% to everything you make, forever, and you can spend stars in the Star Shop below. Stars, perks, trophies and stats stay. Chips, tables and upgrades reset.</p>
       <div class="sellgrid"><div><small>Stars now</small><b>${STAR_IC}${fmt(S.stars, 0)}</b></div><div><small>You'd get</small><b style="color:var(--gold)">+${fmt(pend, 0)}</b></div><div><small>Income</small><b>×${fmt(now)} → ×${fmt(after)}</b></div></div>
       ${hint}
       <div class="row" style="display:flex;justify-content:center;margin-top:14px"><button class="btn gold" data-act="sell" ${pend >= 1 ? '' : 'disabled'}>Sell for +${fmt(pend, 0)} ${STAR_IC}</button></div></div>`;
@@ -694,7 +937,8 @@ window.BuildVer = BuildVer;
       ['Chips earned this run', fmt(S.earnedRun)], ['Chips earned ever', fmt(S.earnedAll)], ['Best income', fmt(S.best) + '/s'],
       ['Hands dealt', S.clicks.toLocaleString('en')], ['Lucky chips caught', S.lucky.toLocaleString('en')], ['Times sold', S.prestiges],
       ['Tables owned', S.owned.reduce((a, b) => a + b, 0).toLocaleString('en')], ['Upgrades this run', `${S.upg.length} / ${I.UPG.length}`],
-      ['Trophies', `${S.ach.length} / ${I.ACH.length} (+${S.ach.length}% income)`], ['Star bonus', `+${fmt(S.stars * I.STAR_BONUS * 100)}%`],
+      ['Trophies', `${S.ach.length} / ${I.ACH.length} (+${S.ach.length * (I.perk(S, 'honor') ? 2 : 1)}% income)`], ['Star bonus', `+${fmt(S.stars * I.STAR_BONUS * 100)}%`],
+      ['Stars to spend', fmt(I.starsLeft(S), 0)], ['Star Shop perks', I.perkCount(S)], ['Wheel spins', S.spins], ['Deal value', `${fmt(I.clickValue(S))} (${Math.round(I.clickPct(S) * 100)}% of income + base)`],
       ['This run', I.fmtTime((Date.now() - S.runStarted) / 1000)], ['Time played', I.fmtTime(S.playSec)],
     ];
     $('stats').innerHTML = `<div class="stats">${rows2.map(r => `<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('')}</div>`;
@@ -715,6 +959,9 @@ window.BuildVer = BuildVer;
     () => 'Area grandma counts cards, gets banned, opens her own casino across the street.',
     () => 'Lucky chip spotted bouncing around the casino. Witnesses describe it as "shiny."',
     () => 'Clocks banned from the casino floor. Time itself reportedly "a little offended."',
+    () => 'Mars Resort guests report the slot machines are "out of this world." Management refuses to stop saying it.',
+    () => 'Black Hole Casino denies that chips fall in and never come out. "That\'s just the house edge," says spokesperson.',
+    () => 'Prize Wheel spins so fast it briefly becomes a fan. Regulars "grateful for the breeze."',
     () => S.stars ? `Rumor: the owner has sold this place ${S.prestiges} time${S.prestiges === 1 ? '' : 's'} and keeps buying it back.` : 'Rumor: new owner has "no idea what they\'re doing." Owner agrees.',
   ];
   let newsAt = 0, newsK = Math.floor(Math.random() * NEWS.length);
@@ -726,7 +973,7 @@ window.BuildVer = BuildVer;
   }
 
   /* ------------------------------- lucky chips ------------------------------- */
-  let luckyAt = Date.now() + 25000 + Math.random() * 20000, luckyEl = null;
+  let luckyAt = Date.now() + 25000 + Math.random() * 20000, luckyEl = null, rain = 0;
   function spawnLucky(now) {
     if (luckyEl || document.hidden) { if (document.hidden) luckyAt = now + 5000; return; }
     const b = document.createElement('button');
@@ -737,18 +984,43 @@ window.BuildVer = BuildVer;
     $('luckyLayer').appendChild(b);
     luckyEl = b;
     const stay = I.luckyStay(S) * 1000;
-    b._t = setTimeout(() => { if (luckyEl === b) { b.classList.add('going'); setTimeout(() => b.remove(), 600); luckyEl = null; } }, stay);
-    luckyAt = now + stay + I.luckyGap(S) * 1000;
+    b._t = setTimeout(() => { if (luckyEl === b) { b.classList.add('going'); setTimeout(() => b.remove(), 600); luckyEl = null; if (rain > 0) luckyAt = Date.now() + 700; } }, rain > 0 ? 6000 : stay);
+    if (rain > 0) { rain--; luckyAt = Infinity; } else luckyAt = now + stay + I.luckyGap(S) * 1000;
   }
   function catchLucky(b) {
     if (!b || b !== luckyEl) return;
     clearTimeout(b._t); luckyEl = null;
+    if (luckyAt === Infinity) luckyAt = Date.now() + (rain > 0 ? 500 : I.luckyGap(S) * 1000);
     const r = b.getBoundingClientRect();
     b.classList.add('going'); setTimeout(() => b.remove(), 600);
     const res = I.catchLucky(S);
     Snd.lucky();
     if (res.kind === 'frenzy') toast(`<b>Hot Streak!</b> Everything makes ×7 for ${res.sec} seconds`, 'gold', 4200);
+    else if (res.kind === 'fever') toast(`<b>Dealer's Fever!</b> Every deal is worth ×${I.FEVER} for ${res.sec} seconds. Deal fast!`, 'gold', 4200);
     else { toast(`<b>Jackpot!</b> +${fmt(res.amt)} chips`, 'gold', 4200); pop(r.left + r.width / 2, r.top, '+' + fmt(res.amt)); }
+  }
+
+  /* -------------------------------- prize wheel -------------------------------- */
+  const WHEEL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3 5.3 18.7" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>';
+  let wheelSpinning = false;
+  function wheelSvg() {
+    const n = I.WHEEL.length, R = 100, seg = 360 / n;
+    let out = `<svg class="wh" id="wh" viewBox="-104 -104 208 208"><circle r="103" fill="#2e2240"/>`;
+    I.WHEEL.forEach((w, k) => {
+      const a0 = (k * seg - 90 - seg / 2) * Math.PI / 180, a1 = ((k + 1) * seg - 90 - seg / 2) * Math.PI / 180;
+      out += `<path d="M0 0L${(R * Math.cos(a0)).toFixed(2)} ${(R * Math.sin(a0)).toFixed(2)}A${R} ${R} 0 0 1 ${(R * Math.cos(a1)).toFixed(2)} ${(R * Math.sin(a1)).toFixed(2)}Z" fill="${w.c}" stroke="#160f1e" stroke-width="2"/>`;
+      // labels run along the slice, reading outward
+      const am = k * seg - 90, tx = 59 * Math.cos(am * Math.PI / 180), ty = 59 * Math.sin(am * Math.PI / 180);
+      out += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${am} ${tx.toFixed(1)} ${ty.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="${w.n.length > 11 ? 9 : 10.5}" font-weight="900" fill="#160f1e" font-family="system-ui,sans-serif">${esc(w.n)}</text>`;
+    });
+    return out + '<circle r="16" fill="#160f1e" stroke="#ffcc4d" stroke-width="3"/></svg>';
+  }
+  function drawWheelBtn() {
+    const on = I.perk(S, 'wheel') > 0, b = $('wheelBtn');
+    b.classList.toggle('hidden', !on);
+    if (!on) return;
+    const ready = I.wheelReady(S), txt = ready ? 'Prize Wheel: spin!' : `Prize Wheel in ${I.fmtTime(Math.max(0, S.wheelAt - Date.now()) / 1000)}`;
+    if (b.dataset.t !== txt) { b.dataset.t = txt; b.innerHTML = WHEEL_IC + txt; b.classList.toggle('ready', ready); }
   }
 
   /* --------------------------------- actions --------------------------------- */
@@ -782,6 +1054,34 @@ window.BuildVer = BuildVer;
       draw(true);
     },
     lucky(el) { catchLucky(el); },
+    wheel() {
+      modal(`<h2>Prize Wheel</h2><div class="wheelwrap"><div class="ptr"></div>${wheelSvg()}</div><div class="wheelres" id="wheelRes">${I.wheelReady(S) ? 'Every slice is a prize.' : `Next spin in ${I.fmtTime(Math.max(0, S.wheelAt - Date.now()) / 1000)}`}</div><div class="row"><button class="btn gold" data-act="spin" id="bSpin" ${I.wheelReady(S) ? '' : 'disabled'}>Spin</button><button class="btn" data-act="close">Close</button></div>`);
+    },
+    spin() {
+      if (wheelSpinning) return;
+      const res = I.spinWheel(S);
+      if (!res) return;
+      wheelSpinning = true; $('bSpin').disabled = true;
+      const n = I.WHEEL.length, seg = 360 / n;
+      // land the chosen slice under the pointer, a few turns in, a little off-center
+      const deg = 360 * 5 + (360 - res.k * seg) + (Math.random() - 0.5) * seg * 0.6;
+      const wh = $('wh'); wh.style.transform = `rotate(${deg}deg)`;
+      const tickT = setInterval(() => Snd.deal(), 120);
+      setTimeout(() => {
+        clearInterval(tickT); wheelSpinning = false;
+        Snd.lucky();
+        const r = $('wheelRes'); if (r) r.innerHTML = `<b>${esc(res.n)}!</b>${esc(res.text)}`;
+        toast(`<b>${esc(res.n)}!</b> ${esc(res.text)}`, 'gold', 4500);
+        if (res.rain) { rain = res.rain; luckyAt = Date.now() + 1200; }
+        rowKey = ''; save(); draw(true);
+      }, 4300);
+    },
+    perk(el) {
+      const id = el.dataset.id;
+      if (I.buyShop(S, id)) { Snd.up(); toast(`<b>${esc(I.SHOP_BY[id].n)}</b> bought`, 'gold'); rowKey = ''; save(); draw(true); }
+    },
+    autot() { S.autoT = !S.autoT; draw(true); },
+    autou() { S.autoU = !S.autoU; draw(true); },
     sell() {
       const pend = I.pendingStars(S);
       if (pend < 1) return;
@@ -791,7 +1091,7 @@ window.BuildVer = BuildVer;
     sellyes() {
       const add = I.sell(S);
       closeModal(); rowKey = ''; upKey = '';
-      if (add) { Snd.lucky(); toast(`Sold! +${fmt(add, 0)} stars. Your new casino makes ×${fmt(1 + S.stars * I.STAR_BONUS)} as much.`, 'gold', 5000); }
+      if (add) { Snd.lucky(); toast(`Sold! +${fmt(add, 0)} stars. Your new casino makes ×${fmt(1 + S.stars * I.STAR_BONUS)} as much. Spend stars in the Star Shop.`, 'gold', 5000); }
       save(); H.tab({ dataset: { tab: 'tables' } });
     },
     sound() { S.sound = !S.sound; $('bSound').innerHTML = S.sound ? '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'; if (S.sound) Snd.buy(); if (!$('modal').classList.contains('hidden')) H.settings(); },
@@ -842,16 +1142,20 @@ window.BuildVer = BuildVer;
     const total = I.cps(S);
     $('chips').textContent = fmt(S.chips);
     $('cps').textContent = fmt(total);
-    const fz = S.frenzyUntil - Date.now();
+    const fz = S.frenzyUntil - Date.now(), fv = S.feverUntil - Date.now();
     $('frenzy').classList.toggle('hidden', fz <= 0);
     if (fz > 0) $('frenzy').textContent = `×7 · ${Math.ceil(fz / 1000)}s`;
+    $('fever').classList.toggle('hidden', fv <= 0);
+    if (fv > 0) $('fever').textContent = `Deals ×${I.FEVER} · ${Math.ceil(fv / 1000)}s`;
+    $('deal').classList.toggle('fever', fv > 0);
+    drawWheelBtn();
     $('dval').textContent = '+' + fmt(I.clickValue(S)) + ' per deal';
     $('stars').innerHTML = `${STAR_IC}${fmt(S.stars, 0)}${S.stars ? ` · +${fmt(S.stars * I.STAR_BONUS * 100)}%` : ''}`;
     $('trophies').innerHTML = `${TROPHY_IC}${S.ach.length}/${I.ACH.length}`;
-    $('tabSell').innerHTML = I.pendingStars(S) >= 1 ? `${STAR_IC}Sell <b>+${fmt(I.pendingStars(S), 0)}</b>` : STAR_IC + 'Sell';
-    if (tab === 'tables') drawGens(total);
+    $('tabSell').innerHTML = I.pendingStars(S) >= 1 ? `${STAR_IC}Stars <b>+${fmt(I.pendingStars(S), 0)}</b>` : STAR_IC + 'Stars';
+    if (tab === 'tables') { drawGens(total); drawAuto(); }
     drawUps();
-    if (tab === 'sell' && (full || tick % 10 === 0)) drawSell();
+    if (tab === 'sell' && (full || tick % 10 === 0)) { drawSell(); drawShop(); }
     if (tab === 'trophies') drawAchs();
     if (tab === 'stats' && (full || tick % 10 === 0)) drawStats();
     document.title = `${fmt(S.chips)} chips · House Edge`;
@@ -863,16 +1167,17 @@ window.BuildVer = BuildVer;
     S.last = now;
     if (dt > 30) {
       // the tab slept for a while: count it like time away
-      const sec = Math.min(I.OFFLINE_CAP, dt), amt = I.baseCps(S) * sec;
+      const sec = Math.min(I.offlineCap(S), dt), amt = I.baseCps(S) * sec;
       I.earn(S, amt);
       if (amt > 0) toast(`While you were away (${I.fmtTime(sec)}): +${fmt(amt)} chips`, 'gold', 5000);
     } else if (dt > 0) I.tick(S, dt, now);
     tick++;
     if (now >= luckyAt) spawnLucky(now);
     if (tick % 10 === 0) {
-      for (const a of I.newAch(S)) { Snd.ach(); toast(`<b>${esc(a.n)}</b>: ${esc(a.d)} (+1% income)`, 'gold', 4000); }
+      for (const a of I.newAch(S)) { Snd.ach(); toast(`<b>${esc(a.n)}</b>: ${esc(a.d)} (+${I.perk(S, 'honor') ? 2 : 1}% income)`, 'gold', 4000); }
       drawNews(now);
     }
+    if (tick % 10 === 5) I.autoBuy(S, now); // the pit boss and floor manager shop once a second
     if (tick % 100 === 0) save();
     draw();
   }
@@ -886,12 +1191,13 @@ window.BuildVer = BuildVer;
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
   window.addEventListener('pagehide', save);
   if (away && away.amt > 0) {
-    modal(`<h2>Welcome back!</h2><p>You were away for <b>${I.fmtTime(away.away)}</b>.</p><p>Your casino kept running and made</p><div class="big">+${fmt(away.amt)}</div>${away.capped ? `<p><small>Away earnings stop after ${I.OFFLINE_CAP / 3600} hours.</small></p>` : ''}<div class="row"><button class="btn gold" data-act="close">Collect</button></div>`);
+    modal(`<h2>Welcome back!</h2><p>You were away for <b>${I.fmtTime(away.away)}</b>.</p><p>Your casino kept running and made</p><div class="big">+${fmt(away.amt)}</div>${away.capped ? `<p><small>Away earnings stop after ${away.cap / 3600} hours${away.cap < 48 * 3600 ? ' (Night Shift in the Star Shop makes it longer)' : ''}.</small></p>` : ''}<div class="row"><button class="btn gold" data-act="close">Collect</button></div>`);
   } else if (!S.clicks && !S.earnedAll) {
     toast('Deal a hand to earn your first chips, then buy a Card Table.', 'gold', 6000);
   }
   window.__idle = { get S() { return S; }, set S(v) { S = v; }, I, save, H };
 })();
+
 
 </script>
 </body>
