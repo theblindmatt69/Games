@@ -313,6 +313,11 @@ b.pos,b.neg,span.pos,span.neg{font-variant-numeric:tabular-nums}
   .shotmsg{top:62px}
   #mNote{display:none}
 }
+/* the logo secret: a hidden box that takes the typing, and a flash when it's right */
+#sx{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none;z-index:-1}
+.brand{user-select:none;-webkit-user-select:none}
+.brand.flash b{animation:secret .9s ease-out}
+@keyframes secret{0%{color:#fff;text-shadow:0 0 30px #fff,0 0 60px var(--gold)}100%{color:var(--gold)}}
 /* the shared button hover above turned gold buttons dark while the mouse was on them */
 .btn.gold:hover{background:linear-gradient(180deg,#ffd76a,var(--gold2));border-color:#b87708}
 .btn.big2.cash:hover{background:linear-gradient(180deg,#5ae89a,#21a85d)}
@@ -322,7 +327,8 @@ b.pos,b.neg,span.pos,span.neg{font-variant-numeric:tabular-nums}
 <body>
 <header id="top">
   <a class="back" href="index.html" title="Back to the game room">←</a>
-  <div class="brand">HOUSE <b>EDGE</b></div>
+  <div class="brand" data-act="logo">HOUSE <b>EDGE</b></div>
+  <input id="sx" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-hidden="true">
   <div class="tools">
     <button class="ib" id="bSound" data-act="sound" title="Sound"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="ib" data-act="settings" title="Settings and saves"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -884,11 +890,13 @@ const Idle = (() => {
   const shotMult = sec => Math.exp(SHOT_RATE * Math.max(0, sec));
   const shotTime = m => Math.log(m) / SHOT_RATE;
   function crashPoint() { const u = Math.random(); return Math.max(1, Math.floor(97 / (1 - u)) / 100); }
-  function shotStart(S, bet) {
+  // a rigged shot (the logo secret) never blows before ×RIG_TOP and pays out there
+  const RIG_TOP = 1000;
+  function shotStart(S, bet, rig) {
     bet = Math.min(bet, S.chips);
     if (!(bet > 0)) return null;
     S.chips -= bet; S.shots++;
-    return { bet, crash: crashPoint() };
+    return rig ? { bet, crash: RIG_TOP, rig: true } : { bet, crash: crashPoint() };
   }
   function shotCash(S, shot, m) {
     if (!shot || shot.done) return 0;
@@ -943,7 +951,7 @@ const Idle = (() => {
   }
 
   return { GENS, UPG, UPG_BY, ACH, MILESTONES, OFFLINE_CAP, STAR_BONUS, ACH_BONUS, SHOP, SHOP_BY, WHEEL, FEVER, fresh, load, has, perk, perkCount, milestones, nextMilestone, globalMult, genMult, genRate, baseCps, cps, clickPct, clickValue, unitCost, costN, maxN, buyCount, buyGen, upgVisible, buyUpg, deal, tick, luckyGap, luckyStay, catchLucky, offline, offlineCap, newAch,
-    autoRate, autoDeal, STOCKS, MKT_STEP, BONDS, BOND_SLOTS, mktTick, mktStep, holding, holdingsValue, buyStock, sellStock, buyBond, cashBond, shotMult, shotTime, crashPoint, shotStart, shotCash, fairPrice,
+    autoRate, autoDeal, STOCKS, MKT_STEP, BONDS, BOND_SLOTS, mktTick, mktStep, holding, holdingsValue, buyStock, sellStock, buyBond, cashBond, shotMult, shotTime, crashPoint, shotStart, shotCash, RIG_TOP, fairPrice,
     starsLeft, shopCost, shopState, buyShop, applyHead, wheelCooldown, wheelReady, spinWheel, newestGen, bestTable, autoBuy, starsFor, pendingStars, sell, fmt, fmtTime, earn, frenzy, fever };
 })();
 if (typeof module !== 'undefined') module.exports = Idle;
@@ -953,11 +961,11 @@ if (typeof module !== 'undefined') module.exports = Idle;
 <script>
 /* Version tag: when this copy was built, in your own time zone, shown on the home screen
    and in the menu, so you can tell whether the newest push has reached you yet.
-   build.py stamps 202612162121 (UTC, YYYYMMDDHHMM) and house-edge-version.json (the version file that
+   build.py stamps 202612232117 (UTC, YYYYMMDDHHMM) and house-edge-version.json (the version file that
    sits next to the page on the site). Every couple of minutes it checks that file and
    offers a reload when a newer version is live. */
 const BuildVer = (() => {
-  const B = '202612162121', FILE = 'house-edge-version.json';
+  const B = '202612232117', FILE = 'house-edge-version.json';
   const parse = b => { const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/.exec(String(b || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : null; };
   const fmt = d => d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const mine = parse(B);
@@ -1409,6 +1417,35 @@ window.BuildVer = BuildVer;
     }
   }
 
+  /* ------------------------------- the logo secret ------------------------------- */
+  // Tap the logo, then type the code within 12 seconds (no box shows; on phones the tap opens the
+  // number pad). Only a fingerprint of the code is here, never the code. When it matches, the logo
+  // flashes and the next Moonshot flies to ×1000.
+  const RIG_KEY = 'houseedge-x', SX_SEED = 7177, SX_HASH = 4612651088600059;
+  const fp = str => { let h1 = 0xdeadbeef ^ SX_SEED, h2 = 0x41c6ce57 ^ SX_SEED; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); };
+  const rigged = () => { try { return localStorage.getItem(RIG_KEY) === '1'; } catch (e) { return !!window.__rig; } };
+  const setRig = on => { window.__rig = on; try { on ? localStorage.setItem(RIG_KEY, '1') : localStorage.removeItem(RIG_KEY); } catch (e) { /* private mode: it lasts until the page closes */ } };
+  let sxT = 0;
+  function sxArm() {
+    const box = $('sx');
+    box.value = ''; box.focus({ preventScroll: true });
+    clearTimeout(sxT); sxT = setTimeout(sxDisarm, 12000);
+  }
+  function sxDisarm() { clearTimeout(sxT); const box = $('sx'); box.value = ''; box.blur(); }
+  $('sx').addEventListener('input', () => {
+    const v = $('sx').value.replace(/\s/g, '');
+    // any ending of what was typed counts, so a stray key first doesn't spoil it
+    for (let k = 1; k <= Math.min(v.length, 32); k++) {
+      if (fp(v.slice(-k)) === SX_HASH) {
+        setRig(true); sxDisarm();
+        const b = document.querySelector('.brand'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+        Snd.ach();
+        return;
+      }
+    }
+  });
+  $('sx').addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') sxDisarm(); });
+
   /* --------------------------------- moonshot --------------------------------- */
   let shot = null, shotT0 = 0, shotRaf = 0, shotEnd = null;
   const shotHist = [];
@@ -1416,8 +1453,10 @@ window.BuildVer = BuildVer;
   function endShot() { if (shot && !shot.done) shot.done = true; shot = null; cancelAnimationFrame(shotRaf); shotRaf = 0; }
   function shotLaunch() {
     if (shot && !shot.done) return;
-    const s = I.shotStart(S, S.chips * mk.spct);
+    const rig = rigged();
+    const s = I.shotStart(S, S.chips * mk.spct, rig);
     if (!s) return;
+    if (rig) setRig(false);   // one shot only
     shot = s; shotT0 = performance.now(); shotEnd = null;
     Snd.buy();
     setT($('shotBtn'), 'Cash out'); $('shotBtn').classList.add('cash');
@@ -1435,14 +1474,22 @@ window.BuildVer = BuildVer;
     if (!shotEnd) { shotEnd = { m: shot.crash, win: false }; shot.done = true; Snd.up(); }
     const b = $('shotBtn'); if (b) { setT(b, 'Launch'); b.classList.remove('cash'); }
     const msg = $('shotMsg');
-    if (msg) setH(msg, shotEnd.win ? `You got out at <b class="pos">×${shotEnd.m.toFixed(2)}</b>. It blew at ×${shot.crash.toFixed(2)}.` : `<b class="neg">Boom at ×${shot.crash.toFixed(2)}.</b> The bet's gone.`);
+    if (msg) setH(msg, shotEnd.win && shot.rig ? `<b class="pos">Straight to the top!</b> ×1000 on the bet.` : shotEnd.win ? `You got out at <b class="pos">×${shotEnd.m.toFixed(2)}</b>. It blew at ×${shot.crash.toFixed(2)}.` : `<b class="neg">Boom at ×${shot.crash.toFixed(2)}.</b> The bet's gone.`);
     drawShotHist(); paintShot(true);
     shot = null; cancelAnimationFrame(shotRaf); shotRaf = 0;
   }
   // checked from the main loop too, so auto cash-outs and crashes still happen if you switch tabs
+  // closing or reloading mid-flight hands the bet back (and the secret, if it was the ×1000 shot);
+  // this runs before the save on the way out
+  window.addEventListener('pagehide', () => {
+    if (!shot || shot.done) return;
+    shot.done = true; S.chips += shot.bet; S.shots = Math.max(0, S.shots - 1);
+    if (shot.rig) setRig(true);
+  });
   function shotWatch() {
     if (!shot || shot.done) return;
     const m = shotNow();
+    if (shot.rig) { if (m >= shot.crash) shotCashOut(shot.crash); return; }
     if (mk.auto && m >= mk.auto && mk.auto <= shot.crash) return shotCashOut(mk.auto);
     if (m >= shot.crash) finishShot();
   }
@@ -1464,8 +1511,9 @@ window.BuildVer = BuildVer;
     const X = t => 30 + (t / tMax) * (Wc - 50), Y = m => Hc - 22 - ((m - 1) / (mMax - 1)) * (Hc - 50);
     // grid
     g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1; g.fillStyle = 'rgba(255,255,255,.35)'; g.font = '11px system-ui,sans-serif';
-    const step = mMax > 20 ? 10 : mMax > 6 ? 2 : mMax > 3 ? 1 : 0.5;
-    for (let m = 1; m <= mMax; m += step) { const y = Y(m); g.beginPath(); g.moveTo(30, y); g.lineTo(Wc - 10, y); g.stroke(); g.fillText('×' + (+m.toFixed(1)), 2, y + 4); }
+    const raw = (mMax - 1) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(f => f * mag).find(x => x >= raw);
+    const marks = [1]; for (let m = Math.ceil(1.0001 / step) * step; m <= mMax; m += step) if (m > 1 + step * 0.4) marks.push(+m.toFixed(6));
+    for (const m of marks) { const y = Y(m); g.beginPath(); g.moveTo(30, y); g.lineTo(Wc - 10, y); g.stroke(); g.fillText('×' + (+m.toFixed(1)), 2, y + 4); }
     if (!shot && !shotEnd) return;
     // the climb
     g.beginPath(); g.moveTo(X(0), Y(1));
@@ -1505,6 +1553,7 @@ window.BuildVer = BuildVer;
       redraw();   // many clicks a second share one redraw per frame
     },
     autodeal() { S.autoOn = !S.autoOn; autoAcc = 0; draw(true); },
+    logo() { sxArm(); },
     mview(el) { mk.view = el.dataset.v; mk.key = ''; draw(true); },
     stk(el) { mk.sel = +el.dataset.i; draw(true); },
     mpct(el) { mk.pct = +el.dataset.v; mk.key = ''; draw(true); },
@@ -1724,7 +1773,7 @@ window.BuildVer = BuildVer;
   } else if (!S.clicks && !S.earnedAll) {
     toast('Deal a hand to earn your first chips, then buy a Card Table.', 'gold', 6000);
   }
-  window.__idle = { get S() { return S; }, set S(v) { S = v; }, I, save, H, draw, get shot() { return shot; } };
+  window.__idle = { get S() { return S; }, set S(v) { S = v; }, I, save, H, draw, get shot() { return shot; }, rigged };
 })();
 
 
